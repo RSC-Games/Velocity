@@ -146,9 +146,8 @@ public class GLTextBatchRenderer {
      * and will never be used again.
      */
     public void onRenderNextFrame() {
-        for (GLTexture2D texture2d : textureList) {
+        for (GLTexture2D texture2d : textureList)
             texture2d.free();
-        }
 
         textureList.clear();
     }
@@ -205,7 +204,7 @@ public class GLTextBatchRenderer {
      * @param font Font to use.
      * @param color Text color.
      */
-    public void drawText(Point loc, String text, Font font, Color color) {
+    public void drawText(Vector2 loc, String text, Font font, Color color) {
         // Determine supersampling factor for rendering text at the display resolution
         // rather than the virtual resolution.
         Point virtualResolution = this.rendererContext.getVirtualResolution();
@@ -235,7 +234,7 @@ public class GLTextBatchRenderer {
         int origWidth = origMetrics.stringWidth(text);
         Rectangle2D origRect = origMetrics.getStringBounds(text, __g);
 
-        Point trueRasterSize = new Point(
+        Vector2 trueRasterSize = new Vector2(
             Math.max(origWidth, 1),
             Math.max((int)origRect.getHeight(), 1)
         );
@@ -251,10 +250,10 @@ public class GLTextBatchRenderer {
         DrawInfo info = new DrawInfo(
             new Rect(loc.add(trueRasterSize.div(2)), trueRasterSize), 
             0f, 
-            Point.zero, 
+            Vector2.zero.clone(), 
             1
         );
-        info.drawRect.translate(new Point(0, trueRasterSize.y - origMetrics.getDescent()).mult(-1));
+        info.drawRect.translate(new Vector2(0, trueRasterSize.y - origMetrics.getDescent()).mult(-1));
 
         GLTexture2D fontTexture = new GLTexture2D(textRaster);
         drawQuad(fontTexture, info, color);
@@ -298,16 +297,16 @@ public class GLTextBatchRenderer {
 
         // BUGFIX: Eliminate tile gaps from rounding error when using virtual resolution.
         // GL_CLAMP_TO_EDGE required too.
-        //Vector2 radius = new Vector2(drawInfo.drawRect.getWH()).div(2);
+        //Vector2 radius = new Vector2(drawInfo.drawRect.getSize()).div(2);
         //radius = new Vector2((float)Math.ceil(radius.x), (float)Math.ceil(radius.y));
 
         //Vector3f scale = new Vector3f(drawInfo.scale.x, drawInfo.scale.y, 1);
         //float rot = (float)Math.toRadians(drawInfo.rot);
         //int layer = drawInfo.drawLayer;
 
-        Point pos = drawInfo.drawRect.getDrawLoc();
-        int w = drawInfo.drawRect.getW();
-        int h = drawInfo.drawRect.getH();
+        Vector2 pos = drawInfo.drawRect.getDrawLoc();
+        float w = drawInfo.drawRect.getW();
+        float h = drawInfo.drawRect.getH();
 
         Vector3f[] corners = {
             new Vector3f(pos.x, pos.y, 0.0f),

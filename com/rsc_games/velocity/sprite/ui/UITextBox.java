@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 
 import com.rsc_games.velocity.util.Transform;
-
+import com.rsc_games.velocity.util.Vector2;
 import com.rsc_games.velocity.renderer.DrawInfo;
 import com.rsc_games.velocity.renderer.FrameBuffer;
 import com.rsc_games.velocity.util.Point;
@@ -31,14 +31,14 @@ public class UITextBox extends UIText {
     /**
      * Create a UI Text Box.
      * 
-     * @param pos Text box position.
-     * @param wh The textbox's width and height.
+     * @param anchor UI element anchoring.
+     * @param transform UI element transform.
      * @param name The sprite name.
      * @param fontPath The path of the font to use.
      * @param c The text color.
      */
-    public UITextBox(Transform transform, String name, String fontPath, Color c) {
-        super(transform, name, fontPath, c);
+    public UITextBox(AnchorPoint anchor, Transform transform, String name, String fontPath, Color c) {
+        super(anchor, transform, name, fontPath, c);
         
         Graphics g = gHelper.getGraphics();
         this.metrics = g.getFontMetrics(this.font);
@@ -64,12 +64,12 @@ public class UITextBox extends UIText {
      */
     @Override
     public void renderUI(DrawInfo d, FrameBuffer fb) {
-        Point p = d.drawRect.getDrawLoc();
+        Vector2 p = d.drawRect.getDrawLoc();
         int pxGap = this.size;
         String[] lines = separateLinesByWidth(this.text, pxGap);
 
         for (int l = 0; l < lines.length; l++) {
-            fb.drawText(p.add(new Point(0, l * pxGap)), lines[l], this.font, this.color);
+            fb.drawText(p.add(new Vector2(0, l * pxGap)), lines[l], this.font, this.color);
         }
     }
 
@@ -91,6 +91,7 @@ public class UITextBox extends UIText {
      */
     // TODO: Current split system uses large amounts of heap and wastes a lot of alloc
     // /dealloc cycles. Reduce the impact of this.
+    // NOTE: Try using substrings.
     private String[] separateLinesByWidth(String text, int pxGap) {
         String[] words = this.text.split("[ ]");
         ArrayList<String> outWords = new ArrayList<String>();

@@ -24,6 +24,7 @@ import com.rsc_games.velocity.renderer.DrawInfo;
 import com.rsc_games.velocity.renderer.RendererImage;
 import com.rsc_games.velocity.util.Logger;
 import com.rsc_games.velocity.util.Point;
+import com.rsc_games.velocity.util.Vector2;
 
 class GLRendererContext {
     CopperheadGL renderPipeline;
@@ -158,7 +159,7 @@ class GLRendererContext {
 
                 break;
             case DRAW_TEXT:
-                textRenderer.drawText((Point)args[0], (String)args[1], (Font)args[2], (Color)args[3]);
+                textRenderer.drawText((Vector2)args[0], (String)args[1], (Font)args[2], (Color)args[3]);
                 break;
             case DRAW_TRI:
                 Logger.warn("copper", "Received unsupported draw call: DRAW_TRI");

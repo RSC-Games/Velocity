@@ -5,7 +5,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 import com.rsc_games.velocity.config.GlobalAppConfig;
-import com.rsc_games.velocity.renderer.RendererImage;
 import com.rsc_games.velocity.util.Logger;
 
 class GLTextureTrackingSystem {

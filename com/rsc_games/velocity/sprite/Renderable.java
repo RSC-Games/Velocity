@@ -12,8 +12,7 @@ public abstract class Renderable extends Sprite {
     /**
      * Create a renderable.
      * 
-     * @param pos The renderable position.
-     * @param rot The rotation angle.
+     * @param transform World space location.
      * @param name The name of the renderable.
      */
     public Renderable(Transform transform, String name) {

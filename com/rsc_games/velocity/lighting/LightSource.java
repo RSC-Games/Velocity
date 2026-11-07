@@ -4,7 +4,7 @@ import com.rsc_games.velocity.PipelineManager;
 
 import com.rsc_games.velocity.renderer.LightingEngine;
 import com.rsc_games.velocity.util.Logger;
-import com.rsc_games.velocity.util.Point;
+import com.rsc_games.velocity.util.Vector2;
 
 /**
  * General abstract LightSource representation in Velocity. Hides the
@@ -38,7 +38,7 @@ public abstract class LightSource {
      * 
      * @param pos New position.
      */
-    public abstract void setPos(Point pos);
+    public abstract void setPos(Vector2 pos);
 
     /**
      * Set the light intensity.
@@ -48,20 +48,9 @@ public abstract class LightSource {
     public abstract void setIntensity(float intensity);
 
     /**
-     * Identify whether any lighting engine exists. If the render pipeline is not
-     * lighting-capable, then no interaction should occur.
-     * 
-     * @return The presence of a lighting engine.
-     */
-    protected boolean lePresent() {
-        return PipelineManager.getPipeline().getFeatureSet().FEAT_lighting;
-    }
-
-    /**
      * Delete this light source.
      */
     public void delete() {
-        if (!lePresent()) return;
         this.le.deleteLightSource(lightid);
     }
 
@@ -73,9 +62,6 @@ public abstract class LightSource {
     protected void finalize() throws Throwable {
         super.finalize();
         Logger.log("velocity.lighting", "Deallocated light found. Deleting.");
-        if (!lePresent())
-            return;
-
         this.le.deleteLightSource(this.lightid);
     }
 }

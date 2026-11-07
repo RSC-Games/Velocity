@@ -5,12 +5,10 @@ import java.awt.event.MouseEvent;
 import com.rsc_games.velocity.InputSystem;
 import com.rsc_games.velocity.Rect;
 import com.rsc_games.velocity.util.Transform;
-
 import com.rsc_games.velocity.renderer.DrawInfo;
 import com.rsc_games.velocity.renderer.FrameBuffer;
 import com.rsc_games.velocity.renderer.RendererImage;
 import com.rsc_games.velocity.system.ImageLoader;
-import com.rsc_games.velocity.util.Point;
 
 /**
  * UI panel button implementation. Must be extended for usage. A base UIButton
@@ -28,23 +26,17 @@ public abstract class UIButton extends UIImage {
     boolean hovered;
 
     /**
-     * The button offset from its anchor point.
-     */
-    Point offset;
-
-    /**
      * Create a UIButton.
      * 
-     * @param pos Offset position from the anchor point.
-     * @param rot Button rotation angle.
+     * @param anchor UI anchor point.
+     * @param transform UI canvas transform of this button.
      * @param name The sprite name.
      * @param image The normal button image.
      * @param hoverImage The image shown while hovering.
      */
-    public UIButton(Transform transform, String name, String image, String hoverImage) {
-        super(transform, name, image);
+    public UIButton(AnchorPoint anchor, Transform transform, String name, String image, String hoverImage) {
+        super(anchor, transform, name, image);
         this.hoverImage = ImageLoader.loadImage(hoverImage);
-        this.offset = this.transform.getPosition();
     }
 
     /**
@@ -54,12 +46,12 @@ public abstract class UIButton extends UIImage {
     // TODO: Make more flexible and don't force centering for buttons.
     @Override
     protected void onTick() {
-        this.transform.setPosition(AnchorPoint.getAnchor("center").add(offset));
-        Point mouseInWorldSpace = InputSystem.getMousePos();
-        Rect mRect = new Rect(mouseInWorldSpace, 1, 1);
+        Rect buttonRect = this.transform.location.clone();
+        buttonRect.translate(this.anchor.getAnchor());
+        Rect mouseRect = new Rect(InputSystem.getMousePos(), 1, 1);
 
         // Mouse is hovering over this object.
-        if (this.transform.location.overlaps(mRect)) {
+        if (buttonRect.overlaps(mouseRect)) {
             // Trigger hover event only once.
             if (!this.hovered)
                 onHover();

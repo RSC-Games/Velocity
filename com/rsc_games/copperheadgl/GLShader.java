@@ -4,6 +4,7 @@ import static org.lwjgl.opengl.GL20.glDeleteProgram;
 
 import com.rsc_games.velocity.util.Logger;
 
+// TODO: load the base shaders from the system resourceloader
 class GLShader {
     private int progID;
 

@@ -1,45 +1,45 @@
 package com.rsc_games.velocity;
 
 import com.rsc_games.velocity.Rect;
-import com.rsc_games.velocity.util.Point;
+import com.rsc_games.velocity.util.Vector2;
 import com.rsc_games.velocity.util.Warnings;
 
 /**
  * Standard Velocity rectangle representation. Only allows integer coordinates and
  * values for size and position.
  */
-public class Rect {
+public class Rect implements Cloneable {
     /**
      * This rectangle's top left X position (in pixels).
      */
-    private int x;
+    private float x;
 
     /**
      * This rectangle's top left Y position (in pixels).
      */
-    private int y;
+    private float y;
 
     /**
      * This rectangle's width (in pixels).
      */
-    private int w;
+    private float w;
 
     /**
      * This rectangle's height (in pixels).
      */
-    private int h;
+    private float h;
 
     /**
      * Externally visible X location (center location).
      * Externally, if the location of the object is requested, the center coordinates
      * will be given.
      */
-    private int centerX;
+    private float centerX;
 
     /**
      * Externally visibly Y location (center location).
      */
-    private int centerY;
+    private float centerY;
 
     /**
      * Create a rectangle at the center coordinates cx, cy with the
@@ -50,10 +50,10 @@ public class Rect {
      * @param w Width (in pixels).
      * @param h Height (in pixels).
      */
-    public Rect(int cx, int cy, int w, int h) {
+    public Rect(float cx, float cy, float w, float h) {
         this.w = w;
         this.h = h;
-        this.setPos(new Point(cx, cy));
+        this.setPos(new Vector2(cx, cy));
     }
 
     /**
@@ -64,7 +64,7 @@ public class Rect {
      * @param w Width of rect (in pixels).
      * @param h Height of rect (in pixels).
      */
-    public Rect(Point p, int w, int h) {
+    public Rect(Vector2 p, float w, float h) {
         this.w = w;
         this.h = h;
         this.setPos(p);
@@ -77,7 +77,7 @@ public class Rect {
      * @param p Center position (in pixels).
      * @param wh Width and height (in pixels).
      */
-    public Rect(Point p, Point wh) {
+    public Rect(Vector2 p, Vector2 wh) {
         this.w = wh.x;
         this.h = wh.y;
         this.setPos(p);
@@ -92,10 +92,10 @@ public class Rect {
      *  used. Prevent that.
      */
     @Deprecated(forRemoval=false, since="v0.4.0.1")
-    public Rect(int[] pos, boolean suppressWarning) {
+    public Rect(float[] pos, boolean suppressWarning) {
         if (!suppressWarning)
             Warnings.warn("velocity.Rect", 
-                "Rect(int[], boolean) doesn't set all required values!");
+                "Rect(float[], boolean) doesn't set all required values!");
         this.x = pos[0];
         this.y = pos[1];
         this.w = pos[2];
@@ -110,10 +110,10 @@ public class Rect {
      * @param w Rectangle width.
      * @param h Rectangle height.
      */
-    public void setWH(int w, int h) {
+    public void setWH(float w, float h) {
         this.w = w;
         this.h = h;
-        this.setPos(new Point(centerX, centerY));
+        this.setPos(new Vector2(centerX, centerY));
     }
 
     /**
@@ -121,10 +121,10 @@ public class Rect {
      * 
      * @param wh Width and Height of the rectangle.
      */
-    public void setWH(Point wh) {
+    public void setWH(Vector2 wh) {
         this.w = wh.x;
         this.h = wh.y;
-        this.setPos(new Point(centerX, centerY));
+        this.setPos(new Vector2(centerX, centerY));
     }
 
     /**
@@ -132,7 +132,7 @@ public class Rect {
      * 
      * @return Width.
      */
-    public int getW() {
+    public float getW() {
         return this.w;
     }
 
@@ -141,7 +141,7 @@ public class Rect {
      * 
      * @return Height.
      */
-    public int getH() {
+    public float getH() {
         return this.h;
     }
     
@@ -150,8 +150,8 @@ public class Rect {
      * 
      * @return The rectangle width and height.
      */
-    public Point getWH() {
-        return new Point(this.w, this.h);
+    public Vector2 getSize() {
+        return new Vector2(this.w, this.h);
     }
 
     /**
@@ -159,8 +159,8 @@ public class Rect {
      * 
      * @param p Move distance.
      */
-    public void translate(Point p) {
-        this.setPos(this.getPos().add(p));
+    public void translate(Vector2 v) {
+        this.setPos(this.getPos().add(v));
     }
     
     /**
@@ -168,9 +168,10 @@ public class Rect {
      * rect. Commonly required for drawing, hence the name {@code getDrawLoc()}.
      * 
      * @return This rect's top left corner location.
+     * TODO: misnomer
      */
-    public Point getDrawLoc() {
-        return new Point(this.x, this.y);
+    public Vector2 getDrawLoc() {
+        return new Vector2(this.x, this.y);
     }
 
     /**
@@ -178,8 +179,8 @@ public class Rect {
      * 
      * @return Center location (in pixels).
      */
-    public Point getPos() {
-        return new Point(this.centerX, this.centerY);
+    public Vector2 getPos() {
+        return new Vector2(this.centerX, this.centerY);
     }
 
     /**
@@ -188,7 +189,7 @@ public class Rect {
      * 
      * @param p New center.
      */
-    public void setPos(Point p) {
+    public void setPos(Vector2 p) {
         this.centerX = p.x;
         this.centerY = p.y;
 
@@ -202,7 +203,7 @@ public class Rect {
      * 
      * @return A copied version of this rect.
      */
-    public Rect copy() {
+    public Rect clone() {
         return new Rect(this.centerX, this.centerY, this.w, this.h);
     }
 
@@ -214,15 +215,15 @@ public class Rect {
      * @return If they overlap.
      */
     public boolean overlaps(Rect other) {
-        int tr = this.x + this.w;
-        int tl = this.x;
-        int tt = this.y;
-        int tb = this.y + this.h;
+        float tr = this.x + this.w;
+        float tl = this.x;
+        float tt = this.y;
+        float tb = this.y + this.h;
 
-        int or = other.x + other.w;
-        int ol = other.x;
-        int ot = other.y;
-        int ob = other.y + other.h;
+        float or = other.x + other.w;
+        float ol = other.x;
+        float ot = other.y;
+        float ob = other.y + other.h;
         
         /*
         (RectA.Left < RectB.Right 

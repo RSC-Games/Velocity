@@ -4,9 +4,9 @@ import java.awt.Color;
 
 import com.rsc_games.velocity.Scene;
 import com.rsc_games.velocity.util.Transform;
-
+import com.rsc_games.velocity.util.Vector2;
+import com.rsc_games.velocity.sprite.ui.AnchorPoint;
 import com.rsc_games.velocity.sprite.ui.FPSCounter;
-import com.rsc_games.velocity.util.Point;
 import com.rsc_games.velocity.util.Popup;
 
 /**
@@ -23,11 +23,10 @@ public class ErrorScene extends Scene {
     public ErrorScene(String name, int uuid) {
         super(name, uuid);
 
-        sprites.add(new FPSCounter(new Transform(new Point(3, 12)), "FPS", Color.red));
+        sprites.add(new FPSCounter(AnchorPoint.TOP_LEFT, new Transform(new Vector2(3, 12)), "FPS", Color.red));
         // Using default camera in base scene.
 
-        // An error occurred while opening the last scene. Inform the developer of the
-        // issue.
+        // An error occurred while opening the last scene.
         Popup.showWarning("Velocity Scene Warning", 
                           "Failed to load scene! Please check log for details.");
     }

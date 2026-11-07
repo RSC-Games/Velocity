@@ -66,7 +66,7 @@ public class GLWindow implements Window {
         else
             throw new RuntimeException("Running on unsupported platform " + currentPlatform);
 
-        System.out.println(System.getProperties());
+        //System.out.println(System.getProperties());
         System.setProperty("org.lwjgl.librarypath", prop);
         System.setProperty("org.lwjgl.util.Debug", "true");
         System.setProperty("org.lwjgl.util.DebugLoader", "true");
@@ -222,23 +222,21 @@ public class GLWindow implements Window {
      * @return The mouse pointer location relative to the window origin.
      */
     @Override
-    public Point getPointerLocation() {
-        Point mousePos = new Point(0, 0);
+    public Vector2 getPointerLocation() {
+        Vector2 mousePos = Vector2.zero.clone();
 
         try (MemoryStack stack = stackPush()) {
             DoubleBuffer x = stack.mallocDouble(1);
             DoubleBuffer y = stack.mallocDouble(1);
 
             glfwGetCursorPos(window, x, y);
-            mousePos = new Point((int)Math.floor(x.get(0)), (int)Math.floor(y.get(0)));
+            mousePos = new Vector2((float)Math.round(x.get(0)), (float)Math.round(y.get(0)));
         }
 
-        return new Point(
-            new Vector2(mousePos).mult(new Vector2(
-                (float)virtualResolution.x / windowResolution.x, 
-                (float)virtualResolution.y / windowResolution.y
-            ))
-        );
+        return mousePos.mult(new Vector2(
+            (float)virtualResolution.x / windowResolution.x, 
+            (float)virtualResolution.y / windowResolution.y
+        ));
     }
 
     /**

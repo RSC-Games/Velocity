@@ -1,7 +1,7 @@
 package com.rsc_games.velocity.util;
 
 import java.lang.ref.WeakReference;
-//import java.lang.reflect.Field;
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 
 //import sun.misc.Unsafe;
@@ -112,9 +112,9 @@ public class MemTracerUtil {
         }
         this.trackedSprites--;
 
-        Logger.log("velocity.system.MemTracer", "Deleted tracked sprite " 
-            + spr.getClass().getSimpleName() + ". Tracking " + trackedSprites
-            + " sprites."
+        Logger.log("velocity.system.MemTracer", "Freed tracked sprite " 
+            + spr.getClass().getSimpleName() +  " uid " + spr._getUID() + ". Tracking "
+            + trackedSprites + " sprites."
         );
     }
 
@@ -162,13 +162,13 @@ public class MemTracerUtil {
      * 
      * @param spr Sprite to print info.
      */
-    private void printSpriteInfo(Sprite spr){
-        //Field nameField = spr.getClass().getField("name");
+    private void printSpriteInfo(Sprite spr) {
+        //Field uidField = spr.getClass().getField("uid");
         //long addr = unsafe.objectFieldOffset(nameField);
 
         Logger.log("velocity.system.MemTracer", "Logging tracked sprite "
-            + "<object " + spr.getClass().getSimpleName() + " @ 0x????????>\n"
-            + "\tName: " + spr.name
+            + "<object " + spr.getClass().getSimpleName() + " uid " + spr._getUID() 
+            + ">\n\tName: " + spr.name
         );
     } 
 }

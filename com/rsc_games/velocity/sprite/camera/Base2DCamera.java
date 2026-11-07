@@ -3,7 +3,7 @@ package com.rsc_games.velocity.sprite.camera;
 import com.rsc_games.velocity.sprite.Camera;
 import com.rsc_games.velocity.sprite.Sprite;
 import com.rsc_games.velocity.util.Logger;
-import com.rsc_games.velocity.util.Point;
+import com.rsc_games.velocity.util.Vector2;
 
 /**
  * A basic 2D Camera. Extends the current Camera system and allows tracking a
@@ -26,7 +26,7 @@ public class Base2DCamera extends Camera {
      * 
      * @param pos Position for the camera.
      */
-    public Base2DCamera(Point pos) {
+    public Base2DCamera(Vector2 pos) {
         super(pos);
         Logger.warn("velocity.camera.Base2DCamera", "Warning: No framing target set!");
     }
@@ -38,7 +38,7 @@ public class Base2DCamera extends Camera {
      * @param pos The camera starting location.
      * @param target The camera tracking target.
      */
-    public Base2DCamera(Point pos, Sprite target) {
+    public Base2DCamera(Vector2 pos, Sprite target) {
         super(pos);
         this.target = target;
     }
@@ -70,23 +70,12 @@ public class Base2DCamera extends Camera {
         super.onTick();
         if (this.target == null) return;
 
-        Point point = target.transform.getPosition();
-        Point distance = distanceTo(point);
-        this.transform.translate(distance.div(new Point(smoothDiv, smoothDiv)));
+        Vector2 target_center = target.transform.getPosition();
+        Vector2 this_center = this.transform.getPosition();
+        Vector2 distance = this_center.vectorDistTo(target_center);
+        this.transform.translate(distance.div(smoothDiv));
 
         //float oRot = this.rot;
         //this.rot += (player.rot - this.rot) / (smoothDiv / 2);
-    }
-
-    /**
-     * Calculate the distance to another point (on each axis), but leave it
-     * as a 2D vector.
-     * 
-     * @param point Other point to calculate.
-     * @return Distance to follow target.
-     */
-    private Point distanceTo(Point point) {
-        Point loc = this.transform.getPosition();
-        return new Point(point.x - loc.x, point.y - loc.y);
     }
 }

@@ -1,7 +1,7 @@
 package com.rsc_games.copperheadgl;
 
 import java.awt.Color;
-import com.rsc_games.velocity.util.Point;
+import com.rsc_games.velocity.util.Vector2;
 import com.rsc_games.velocity.renderer.DrawInfo;
 import com.rsc_games.velocity.renderer.FrameBuffer;
 import com.rsc_games.velocity.renderer.RendererImage;
@@ -31,7 +31,7 @@ class GLFrameBuffer implements FrameBuffer {
     @SuppressWarnings("deprecation")
     public GLFrameBuffer(int x, int y) {
         this.drawQueue = new GLDrawQueue();
-        this.fbRect = new Rect(new int[] {0, 0, x, y}, true);
+        this.fbRect = new Rect(new float[] {0, 0, x, y}, true);
     }
 
     /**
@@ -115,8 +115,8 @@ class GLFrameBuffer implements FrameBuffer {
             throw new IllegalArgumentException("CopperheadGL cannot use generic RendererImage!");
 
         // Attempt to cull the texture if offscreen.
-        Point pos = d.drawRect.getDrawLoc();
-        Rect imgRect = new Rect(new int[] {pos.x, pos.y, other.getWidth(), other.getHeight()}, true);
+        Vector2 pos = d.drawRect.getDrawLoc();
+        Rect imgRect = new Rect(new float[] {pos.x, pos.y, other.getWidth(), other.getHeight()}, true);
         if (!this.fbRect.overlaps(imgRect))
             return true;
 
@@ -130,14 +130,14 @@ class GLFrameBuffer implements FrameBuffer {
      * 
      * Draw a given line on the screen in camera space.
      * 
-     * @param p1 Starting point of the line.
-     * @param p2 Ending point of the line.
+     * @param v1 Starting point of the line.
+     * @param v2 Ending point of the line.
      * @param weight Line width.
      * @param c Line draw color
      */
     @Override
-    public void drawLine(Point p1, Point p2, int weight, Color c) {
-        drawLine(p1, p2, weight, c, 0);
+    public void drawLine(Vector2 v1, Vector2 v2, int weight, Color c) {
+        drawLine(v1, v2, weight, c, 0);
     }
 
     /**
@@ -147,15 +147,15 @@ class GLFrameBuffer implements FrameBuffer {
      * 
      * Draw a given line on the screen in camera space.
      * 
-     * @param p1 Starting point of the line.
-     * @param p2 Ending point of the line.
+     * @param v1 Starting point of the line.
+     * @param v2 Ending point of the line.
      * @param weight Line width.
      * @param c Line draw color
      * @param sortLayer Sorting layer.
      */
     @Override
-    public void drawLine(Point p1, Point p2, int weight, Color c, int sortLayer) {
-        Object[] params = new Object[] {p1, p2, weight, c};
+    public void drawLine(Vector2 v1, Vector2 v2, int weight, Color c, int sortLayer) {
+        Object[] params = new Object[] {v1, v2, weight, c};
         GLDrawCall drawcall = new GLDrawCall(GLCallType.DRAW_LINE, params);
         drawQueue.pushCall(sortLayer, drawcall);
     }
@@ -163,29 +163,29 @@ class GLFrameBuffer implements FrameBuffer {
     /**
      * Draw given lines in order with the given array of points.
      * 
-     * @param points All points to draw as lines on-screen.
+     * @param vecs All points to draw as lines on-screen.
      * @param weight Line width in pixels.
      * @param c Line color
      * @param closed Whether or not to join the last and first points to complete the shape.
      */
     @Override
-    public void drawLines(Point[] points, int weight, Color c, boolean closed) {
-        drawLines(points, weight, c, closed, 0);
+    public void drawLines(Vector2[] vecs, int weight, Color c, boolean closed) {
+        drawLines(vecs, weight, c, closed, 0);
     }
 
     /**
      * Draw given lines in order with the given array of points.
      * 
-     * @param points All points to draw as lines on-screen.
+     * @param vecs All points to draw as lines on-screen.
      * @param weight Line width in pixels.
      * @param c Line color
      * @param closed Whether or not to join the last and first points to complete the shape.
      * @param sortLayer Sorting layer.
      */
     @Override
-    public void drawLines(Point[] points, int weight, Color c, boolean closed, int sortLayer) {
+    public void drawLines(Vector2[] vecs, int weight, Color c, boolean closed, int sortLayer) {
         //throw new UnsupportedFrameBufferOperation("lvogl", "drawLines");
-        Object[] params = new Object[] {points, weight, c, closed};
+        Object[] params = new Object[] {vecs, weight, c, closed};
         GLDrawCall drawcall = new GLDrawCall(GLCallType.DRAW_LINES, params);
         drawQueue.pushCall(sortLayer, drawcall);
     }
@@ -214,41 +214,38 @@ class GLFrameBuffer implements FrameBuffer {
      */
     @Override
     public void drawRect(Rect r, int weight, Color c, boolean filled, int sortLayer) {
-        //throw new UnsupportedFrameBufferOperation("lvogl", "drawRect");
         Object[] params = new Object[] {r, weight, c, filled};
         GLDrawCall drawcall = new GLDrawCall(GLCallType.DRAW_RECT, params);
         drawQueue.pushCall(sortLayer, drawcall);
     }
 
-
     /**
      * Draw a triangle at 3 points.
      * 
-     * @param p1 1st point
-     * @param p2 2nd point
-     * @param p3 3rd point
+     * @param v1 1st point
+     * @param v2 2nd point
+     * @param v3 3rd point
      * @param weight Line width
      * @param c Color of lines to draw.
      */
     @Override
-    public void drawTriangle(Point p1, Point p2, Point p3, int weight, Color c) {
-        drawTriangle(p1, p2, p3, weight, c, 0);
+    public void drawTriangle(Vector2 v1, Vector2 v2, Vector2 v3, int weight, Color c) {
+        drawTriangle(v1, v2, v3, weight, c, 0);
     }
 
     /**
      * Draw a triangle at 3 points.
      * 
-     * @param p1 1st point
-     * @param p2 2nd point
-     * @param p3 3rd point
+     * @param v1 1st point
+     * @param v2 2nd point
+     * @param v3 3rd point
      * @param weight Line width
      * @param c Color of lines to draw.
      * @param sortLayer Sorting layer.
      */
     @Override
-    public void drawTriangle(Point p1, Point p2, Point p3, int weight, Color c, int sortLayer) {
-        //throw new UnsupportedFrameBufferOperation("lvogl", "drawTriangle");
-        Object[] params = new Object[] {p1, p2, p3, weight, c};
+    public void drawTriangle(Vector2 v1, Vector2 v2, Vector2 v3, int weight, Color c, int sortLayer) {
+        Object[] params = new Object[] {v1, v2, v3, weight, c};
         GLDrawCall drawcall = new GLDrawCall(GLCallType.DRAW_TRI, params);
         drawQueue.pushCall(sortLayer, drawcall);
     }
@@ -263,7 +260,7 @@ class GLFrameBuffer implements FrameBuffer {
      * @param filled Whether to fill the circle or not.
      */
     @Override
-    public void drawCircle(Point center, int r, int weight, Color c, boolean filled) {
+    public void drawCircle(Vector2 center, int r, int weight, Color c, boolean filled) {
         drawCircle(center, r, weight, c, filled, 0);
     }
 
@@ -278,8 +275,7 @@ class GLFrameBuffer implements FrameBuffer {
      * @param sortLayer Sorting layer.
      */
     @Override
-    public void drawCircle(Point center, int r, int weight, Color c, boolean filled, int sortLayer) {
-        //throw new UnsupportedFrameBufferOperation("lvogl", "drawCircle");
+    public void drawCircle(Vector2 center, int r, int weight, Color c, boolean filled, int sortLayer) {
         Object[] params = new Object[] {center, r, weight, c, filled};
         GLDrawCall drawcall = new GLDrawCall(GLCallType.DRAW_CIRCLE, params);
         drawQueue.pushCall(sortLayer, drawcall);
@@ -294,7 +290,7 @@ class GLFrameBuffer implements FrameBuffer {
      * @param c Text color.
      */
     @Override
-    public void drawText(Point pos, String text, Font font, Color c) {
+    public void drawText(Vector2 pos, String text, Font font, Color c) {
         drawText(pos, text, font, c, 0);
     }
 
@@ -308,7 +304,7 @@ class GLFrameBuffer implements FrameBuffer {
      * @param sortLayer Sorting layer.
      */
     @Override
-    public void drawText(Point pos, String text, Font font, Color c, int sortLayer) {
+    public void drawText(Vector2 pos, String text, Font font, Color c, int sortLayer) {
         Object[] params = new Object[] {pos, text, font, c};
         GLDrawCall drawcall = new GLDrawCall(GLCallType.DRAW_TEXT, params);
         drawQueue.pushCall(sortLayer, drawcall);
@@ -322,7 +318,7 @@ class GLFrameBuffer implements FrameBuffer {
      */
     @SuppressWarnings("deprecation")
     public void resize(int w, int h) {
-        this.fbRect = new Rect(new int[] {0, 0, w, h}, true);
+        this.fbRect = new Rect(new float[] {0, 0, w, h}, true);
     }
 
     /**

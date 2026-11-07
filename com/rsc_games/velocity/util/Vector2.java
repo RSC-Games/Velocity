@@ -4,7 +4,7 @@ package com.rsc_games.velocity.util;
  * General point representation used across Velocity. Allows for 
  * more accurate floating point math.
  */
-public class Vector2 {
+public class Vector2 implements Cloneable {
     /**
      * Zero point.
      */
@@ -200,7 +200,7 @@ public class Vector2 {
      * @param other The destination.
      * @return Distance to the other point.
      */
-    public Vector2 pointDistTo(Vector2 other) {
+    public Vector2 vectorDistTo(Vector2 other) {
         return this.sub(other);
     }
 
@@ -211,7 +211,7 @@ public class Vector2 {
      * @param other The destination.
      * @return Distance to the other point.
      */
-    public Vector2 pointDistTo(Point other) {
+    public Vector2 vectorDistTo(Point other) {
         return this.sub(new Vector2(other));
     }
 
@@ -223,6 +223,16 @@ public class Vector2 {
     public Vector2 normalize() {
         float len = this.distanceTo(Vector2.zero);
         return this.div(len);
+    }
+
+    /**
+     * Return an independent copy of this Vector2.
+     * 
+     * @see java.lang.Object#clone()
+     */
+    @Override 
+    public Vector2 clone() {
+        return new Vector2(this.x, this.y);
     }
 
     /**

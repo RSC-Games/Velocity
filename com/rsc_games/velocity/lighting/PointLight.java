@@ -2,7 +2,7 @@ package com.rsc_games.velocity.lighting;
 
 import java.awt.Color;
 
-import com.rsc_games.velocity.util.Point;
+import com.rsc_games.velocity.util.Vector2;
 
 /**
  * Point Light implementation. A point light has a source point and illumination 
@@ -15,7 +15,7 @@ public class PointLight extends LightSource {
      * @param center The center point of the light.
      * @param radius The radius of the light.
      */
-    public PointLight(Point center, float radius) {
+    public PointLight(Vector2 center, float radius) {
         this(center, radius, 1f);
     }
 
@@ -27,7 +27,7 @@ public class PointLight extends LightSource {
      * @param radius The radius of the light.
      * @param intensity The intensity of the light.
      */
-    public PointLight(Point center, float radius, float intensity) {
+    public PointLight(Vector2 center, float radius, float intensity) {
         this(center, radius, intensity, Color.white);
     }
 
@@ -40,25 +40,19 @@ public class PointLight extends LightSource {
      * @param intensity The intensity of the light.
      * @param color The light color.
      */
-    public PointLight(Point center, float radius, float intensity, Color color) {
+    public PointLight(Vector2 center, float radius, float intensity, Color color) {
         super();
-        if (!lePresent()) 
-            return;
-
         this.lightid = this.le.newPointLight(center, radius, intensity, color);
     }
 
     /**
      * Set the position of a light.
      * 
-     * @param pos New position.
+     * @param v New position.
      */
     @Override
-    public void setPos(Point p) {
-        if (!lePresent()) 
-            return;
-
-        this.getSource().setPos(p);
+    public void setPos(Vector2 v) {
+        this.getSource().setPos(v);
     }
 
     /**
@@ -67,9 +61,7 @@ public class PointLight extends LightSource {
      * @param intensity New light intensity.
      */
     @Override
-    public void setIntensity(float intensity) {
-        if (!lePresent()) return;
-        
+    public void setIntensity(float intensity) {      
         this.getSource().setIntensity(intensity);
     }
 
@@ -79,7 +71,6 @@ public class PointLight extends LightSource {
      * @param radius The new light radius.
      */
     public void setRadius(float radius) {
-        if (!lePresent()) return;
         this.getSource().setRadius(radius);
     }
 

@@ -9,7 +9,7 @@ import java.awt.Color;
 import java.awt.Font;
 
 import com.rsc_games.velocity.renderer.FrameBuffer;
-import com.rsc_games.velocity.util.Point;
+import com.rsc_games.velocity.util.Vector2;
 
 /**
  * A multi-renderer agnostic framebuffer implementation that allows for
@@ -67,12 +67,12 @@ public interface FrameBuffer {
      * 
      * Draw a given line on the screen in camera space.
      * 
-     * @param p1 Starting point of the line.
-     * @param p2 Ending point of the line.
+     * @param v1 Starting point of the line.
+     * @param v2 Ending point of the line.
      * @param weight Line width.
      * @param c Line draw color
      */
-    public abstract void drawLine(Point p1, Point p2, int weight, Color c);
+    public abstract void drawLine(Vector2 v1, Vector2 v2, int weight, Color c);
 
     /**
      * All extension renderers must implement shape-drawing code. Primitives are
@@ -81,13 +81,13 @@ public interface FrameBuffer {
      * 
      * Draw a given line on the screen in camera space.
      * 
-     * @param p1 Starting point of the line.
-     * @param p2 Ending point of the line.
+     * @param v1 Starting point of the line.
+     * @param v2 Ending point of the line.
      * @param weight Line width.
      * @param c Line draw color
      * @param sortLayer Drawing layer.
      */
-    public abstract void drawLine(Point p1, Point p2, int weight, Color c, int sortLayer);
+    public abstract void drawLine(Vector2 v1, Vector2 v2, int weight, Color c, int sortLayer);
 
     /**
      * Draw given lines in order with the given array of points.
@@ -97,7 +97,7 @@ public interface FrameBuffer {
      * @param c Line color
      * @param closed Whether or not to join the last and first points to complete the shape.
      */
-    public abstract void drawLines(Point[] points, int weight, Color c, boolean closed);
+    public abstract void drawLines(Vector2[] points, int weight, Color c, boolean closed);
 
     /**
      * Draw given lines in order with the given array of points.
@@ -108,7 +108,7 @@ public interface FrameBuffer {
      * @param closed Whether or not to join the last and first points to complete the shape.
      * @param sortLayer Sorting layer to draw on.
      */
-    public abstract void drawLines(Point[] points, int weight, Color c, 
+    public abstract void drawLines(Vector2[] points, int weight, Color c, 
                                    boolean closed, int sortLayer);
 
     /**
@@ -135,25 +135,25 @@ public interface FrameBuffer {
     /**
      * Draw a triangle at 3 points.
      * 
-     * @param p1 1st point
-     * @param p2 2nd point
-     * @param p3 3rd point
+     * @param v1 1st point
+     * @param v2 2nd point
+     * @param v3 3rd point
      * @param weight Line width
      * @param c Color of lines to draw.
      */
-    public abstract void drawTriangle(Point p1, Point p2, Point p3, int weight, Color c);
+    public abstract void drawTriangle(Vector2 v1, Vector2 v2, Vector2 v3, int weight, Color c);
 
     /**
      * Draw a triangle at 3 points.
      * 
-     * @param p1 1st point
-     * @param p2 2nd point
-     * @param p3 3rd point
+     * @param v1 1st point
+     * @param v2 2nd point
+     * @param v3 3rd point
      * @param weight Line width
      * @param c Color of lines to draw.
      * @param sortLayer Sorting layer.
      */
-    public abstract void drawTriangle(Point p1, Point p2, Point p3, int weight, 
+    public abstract void drawTriangle(Vector2 v1, Vector2 v2, Vector2 v3, int weight, 
                                       Color c, int sortLayer);
 
     /**
@@ -165,7 +165,7 @@ public interface FrameBuffer {
      * @param c Circle color
      * @param filled Whether to fill the circle or not.
      */
-    public abstract void drawCircle(Point center, int r, int weight, Color c, boolean filled);
+    public abstract void drawCircle(Vector2 center, int r, int weight, Color c, boolean filled);
 
     /**
      * Draw a circle with an arbitrary radius.
@@ -177,7 +177,7 @@ public interface FrameBuffer {
      * @param filled Whether to fill the circle or not.
      * @param sortLayer Sorting layer of the shape.
      */
-    public abstract void drawCircle(Point center, int r, int weight, Color c, 
+    public abstract void drawCircle(Vector2 center, int r, int weight, Color c, 
                                     boolean filled, int sortLayer);
 
     /**
@@ -188,7 +188,7 @@ public interface FrameBuffer {
      * @param font Provided font to draw with.
      * @param c Text color.
      */
-    public abstract void drawText(Point pos, String text, Font font, Color c);
+    public abstract void drawText(Vector2 pos, String text, Font font, Color c);
 
     /**
      * Draw text on screen of a given font size.
@@ -199,12 +199,5 @@ public interface FrameBuffer {
      * @param c Text color.
      * @param sortLayer Sorting layer to draw the text.
      */
-    public abstract void drawText(Point pos, String text, Font font, Color c, int sortLayer);
-
-    /**
-     * Returns a copy of this FrameBuffer's attributes and pixel data.
-     * 
-     * @return A complete copy of this FrameBuffer.
-     */
-    public FrameBuffer copy();
+    public abstract void drawText(Vector2 pos, String text, Font font, Color c, int sortLayer);
 }

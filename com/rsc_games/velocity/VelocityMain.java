@@ -21,7 +21,14 @@ import com.rsc_games.velocity.util.Popup;
 /**
  * Core body of Velocity. Everything that Velocity does originates here.
  * 
- * Updates (Velocity v0.7.0.0)
+ * 
+ * Updates (Velocity v0.7.0.3)
+ *  - (11/6/2026) Fixed minor bug in sprite state enforcement.
+ *  - (11/6/2026) ERP now removed as it is fundamentally incompatible with the engine API.
+ *  - (11/6/2026) Switched engine internals over to use the Cloneable interface.
+ *  - (11/6/2026) UI elements now use anchor-points at the most fundamental part rather than
+ *      further up the stack as a bolted-on fix.
+ *  - (11/6/2026) Switched from int-based Points for location tracking to float-based Vector2s.
  *  - (4/8/2026) Removed driver; renamed Images to ImageLoader; cleaned up rendering API
  *  - (4/8/2026) Changed the sprite API (must override onTick/onInit rather than tick/init)
  *  - (4/8/2026) Dropped VXRA from the main engine. Extension renderers are no longer supported.
@@ -145,7 +152,7 @@ public class VelocityMain {
      * Current Velocity version. Uses the semantic versioning system
      * VERSION.MAJOR.MINOR.PATCH.
      */
-    public static final Version VELOCITY_VER = new Version(0, 6, 5, 6);
+    public static final Version VELOCITY_VER = new Version(0, 7, 0, 2);
 
     /**
      * Extensions to the Velocity version.

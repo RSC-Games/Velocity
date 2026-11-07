@@ -4,8 +4,8 @@ import java.awt.Color;
 
 import com.rsc_games.velocity.renderer.DrawInfo;
 import com.rsc_games.velocity.renderer.FrameBuffer;
-import com.rsc_games.velocity.util.Point;
 import com.rsc_games.velocity.util.Transform;
+import com.rsc_games.velocity.util.Vector2;
 
 /**
  * Sample FPS counter. Easily usable and flexible. Always shows the time between
@@ -20,13 +20,13 @@ public class FPSCounter extends UIText {
     /**
      * Create an FPS counter.
      * 
-     * @param pos The screen position.
-     * @param rot The rotation angle of the text.
+     * @param anchor Screen anchoring.
+     * @param transform The screen transform
      * @param name The name of the sprite.
      * @param c The text color.
      */
-    public FPSCounter(Transform transform, String name, Color c) {
-        super(transform, name, "Serif", c);
+    public FPSCounter(AnchorPoint anchor, Transform transform, String name, Color c) {
+        super(anchor, transform, name, "Serif", c);
         this.transform.sortOrder = 1;
         this.counter = System.nanoTime();
         this.color = c;
@@ -44,7 +44,7 @@ public class FPSCounter extends UIText {
         long cur = System.nanoTime();
         long delta = (cur - this.counter) / 1000000;
 
-        Point coords = d.drawRect.getDrawLoc();
+        Vector2 coords = d.drawRect.getDrawLoc();
         fb.drawText(coords, "FPS: " + (1000 / (float)delta),
                     this.font, this.color);
         this.counter = cur;

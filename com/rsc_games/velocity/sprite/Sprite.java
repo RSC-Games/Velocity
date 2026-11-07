@@ -30,6 +30,16 @@ public abstract class Sprite {
     };
 
     /**
+     * Constant counter for assigning sprite UIDs.
+     */
+    private static int uid_cntr;
+
+    /**
+     * Sprite semi-unique UID. For memory profile and tracing purposes.
+     */
+    private int uid;
+
+    /**
      * Current sprite state.
      */
     private State currentState;
@@ -52,12 +62,23 @@ public abstract class Sprite {
      * @param name The name of the sprite.
      */
     public Sprite(Transform transform, String name) {
-        this.transform = transform;
+        this.transform = transform.clone();
         this.name = name;
         this.currentState = State.PREINIT;
+        this.uid = uid_cntr++;
 
         if (GlobalAppConfig.bcfg.LOG_MEMORY)
             MemTracerUtil.trackSprite(this);
+    }
+
+    /**
+     * Internal function. Not recommended for use by games but isn't critical to
+     * hide.
+     * 
+     * @return Returns the sprite's mem tracer uid.
+     */
+    public int _getUID() {
+        return this.uid;
     }
 
     public State getCurrentState() {
@@ -125,6 +146,10 @@ public abstract class Sprite {
         if (hasReachedState(State.DELETED))
             throw new IllegalStateException("Cannot re-delete sprite " + name + "!");
 
+        if (GlobalAppConfig.bcfg.LOG_MEMORY)
+            Logger.log("velocity.system.MemTracer", "Sprite " + name + "(uid "
+                + uid + ") marked as deleted.");
+
         this.currentState = State.DELETED;
         onDeleted();
     }
@@ -149,7 +174,7 @@ public abstract class Sprite {
     protected void finalize() throws Throwable {
         super.finalize();
         if (GlobalAppConfig.bcfg.LOG_GC)
-            Logger.log("velocity.Scene.gc", "Sprite " + name + " GC'd!");
+            Logger.log("velocity.Scene.gc", "Sprite " + name + " GC'd");
 
         if (GlobalAppConfig.bcfg.LOG_MEMORY)
             MemTracerUtil.removeTracking(this);

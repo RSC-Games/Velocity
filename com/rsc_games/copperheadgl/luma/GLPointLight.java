@@ -2,8 +2,7 @@ package com.rsc_games.copperheadgl.luma;
 
 import java.awt.Color;
 
-import com.rsc_games.velocity.util.Point;
-
+import com.rsc_games.velocity.util.Vector2;
 import com.rsc_games.copperheadgl.GLLightingEngine;
 import com.rsc_games.velocity.Rect;
 
@@ -11,9 +10,9 @@ public class GLPointLight extends GLLightSource {
     float r;
     Rect rect;
 
-    public GLPointLight(GLLightingEngine le, Point p, float r, float intensity, Color c) {
+    public GLPointLight(GLLightingEngine le, Vector2 v, float r, float intensity, Color c) {
         super(le, intensity, c);
-        this.rect = new Rect(p, (int)(r * 2), (int)(r * 2));
+        this.rect = new Rect(v, r * 2f, r * 2f);
         this.r = r;
     }
 
@@ -23,11 +22,11 @@ public class GLPointLight extends GLLightSource {
     }
 
     @Override
-    public void setPos(Point pos) {
+    public void setPos(Vector2 pos) {
         this.rect.setPos(pos);
     }
 
-    public Point getPos() {
+    public Vector2 getPos() {
         return rect.getPos();
     }
 

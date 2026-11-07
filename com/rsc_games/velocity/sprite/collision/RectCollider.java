@@ -4,8 +4,8 @@ import com.rsc_games.velocity.Rect;
 import com.rsc_games.velocity.renderer.DrawInfo;
 import com.rsc_games.velocity.renderer.FrameBuffer;
 import com.rsc_games.velocity.sprite.Sprite;
-import com.rsc_games.velocity.util.Point;
 import com.rsc_games.velocity.util.Transform;
+import com.rsc_games.velocity.util.Vector2;
 
 import java.awt.Color;
 import java.awt.Font;
@@ -35,8 +35,8 @@ public class RectCollider extends Sprite implements Collidable {
     public void DEBUG_render(FrameBuffer fb, DrawInfo info) {
         Font font = new Font(Font.SERIF, 0, 15);
 
-        Point widthHeight = this.transform.location.getWH();
-        Point pos = info.drawRect.getPos();
+        Vector2 widthHeight = this.transform.location.getSize();
+        Vector2 pos = info.drawRect.getPos();
 
         Rect drect = new Rect(pos, widthHeight.x, widthHeight.y);
         fb.drawRect(drect, 1, new Color(255, 0, 0), false);

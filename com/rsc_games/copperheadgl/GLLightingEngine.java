@@ -10,7 +10,7 @@ import java.util.Collection;
 import com.rsc_games.velocity.renderer.LightingEngine;
 import com.rsc_games.velocity.sprite.Camera;
 import com.rsc_games.velocity.util.Point;
-
+import com.rsc_games.velocity.util.Vector2;
 import com.rsc_games.copperheadgl.luma.GLLightSource;
 import com.rsc_games.copperheadgl.luma.GLPointLight;
 import com.rsc_games.copperheadgl.luma.GLSunLight;
@@ -41,7 +41,7 @@ public class GLLightingEngine extends LightingEngine {
      * @return The dumped data array representing the lights.
      */
     public void writePipelineData(GLShader litShader, int max_lights) {
-        Point cOffset = Scene.currentScene.getCamera().transform.location.getDrawLoc();
+        Vector2 cOffset = Scene.currentScene.getCamera().transform.location.getDrawLoc();
 
         // TODO: Perform light culling based on screen resolution.
         int index = 0;
@@ -83,7 +83,7 @@ public class GLLightingEngine extends LightingEngine {
         ArrayList<GLLightSource> out = new ArrayList<GLLightSource>();
 
         Point res = Camera.res;
-        Rect crect = new Rect(new int[] {
+        Rect crect = new Rect(new float[] {
             cameraOffset.x, 
             cameraOffset.y, 
             cameraOffset.x + res.x, 
@@ -152,19 +152,19 @@ public class GLLightingEngine extends LightingEngine {
      * 
      * @param sid Shader id.
      * @param name Uniform name.
-     * @param value New value to set.
+     * @param vec2 New value to set.
      */
-    private void setLightAttr2f(int sid, String name, Point data) {
+    private void setLightAttr2f(int sid, String name, Vector2 vec2) {
         int loc = glGetUniformLocation(sid, name);
-        glUniform2f(loc, data.x, data.y);
+        glUniform2f(loc, vec2.x, vec2.y);
     }
 
     /**
      * Create a new light.
      */
     @Override
-    public long newPointLight(Point p, float r, float intensity, Color c) {
-        GLPointLight light = new GLPointLight(this, p, r, intensity, c);
+    public long newPointLight(Vector2 v, float r, float intensity, Color c) {
+        GLPointLight light = new GLPointLight(this, v, r, intensity, c);
         return light.getLightID();
     }
 
@@ -184,7 +184,7 @@ public class GLLightingEngine extends LightingEngine {
      */
     @Override
     @Deprecated(since="v0.5.0.1", forRemoval=true)
-    public BufferedImage illuminate(Point loc, BufferedImage in) {
+    public BufferedImage illuminate(Vector2 loc, BufferedImage in) {
         throw new UnsupportedOperationException("Unimplemented method 'illuminate'");
     }
 

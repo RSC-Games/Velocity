@@ -5,7 +5,7 @@ import java.awt.event.KeyEvent;
 import com.rsc_games.velocity.InputSystem;
 
 import com.rsc_games.velocity.sprite.Camera;
-import com.rsc_games.velocity.util.Point;
+import com.rsc_games.velocity.util.Vector2;
 
 public class DebugFreeLookCamera extends Camera {
     /**
@@ -14,7 +14,7 @@ public class DebugFreeLookCamera extends Camera {
      * 
      * @param pos The camera starting location.
      */
-    public DebugFreeLookCamera(Point pos) {
+    public DebugFreeLookCamera(Vector2 pos) {
         super(pos);
     }
 
@@ -24,11 +24,11 @@ public class DebugFreeLookCamera extends Camera {
     protected void onTick() {
         super.onTick();
         
-        Point move = new Point(
+        Vector2 mvec = new Vector2(
             InputSystem.getAxis(KeyEvent.VK_RIGHT, KeyEvent.VK_LEFT) * 10,
             -InputSystem.getAxis(KeyEvent.VK_UP, KeyEvent.VK_DOWN) * 10
         );
 
-        this.transform.translate(move);
+        this.transform.translate(mvec);
     }
 }

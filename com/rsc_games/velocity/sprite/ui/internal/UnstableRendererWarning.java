@@ -5,10 +5,11 @@ import com.rsc_games.velocity.system.ImageLoader;
 import com.rsc_games.velocity.Rect;
 import com.rsc_games.velocity.Scene;
 import com.rsc_games.velocity.util.Transform;
-
+import com.rsc_games.velocity.util.Vector2;
+import com.rsc_games.velocity.sprite.ui.AnchorPoint;
 import com.rsc_games.velocity.sprite.ui.UIImage;
 import com.rsc_games.velocity.system.SystemResourceLoader;
-import com.rsc_games.velocity.util.Point;
+import com.rsc_games.velocity.util.Logger;
 import com.rsc_games.velocity.util.Timer;
 
 /**
@@ -46,8 +47,12 @@ public class UnstableRendererWarning extends UIImage {
      * @param imgpath
      */
     public UnstableRendererWarning(String name, String imgpath) {
-        super(new Transform(new Rect(new Point(-250, 115), Point.zero), 0f, Point.one, 100), name, 
-            ImageLoader.loadImage(SystemResourceLoader.getSystemResourceLoader(), imgpath));
+        super(
+            AnchorPoint.TOP_LEFT,
+            new Transform(new Rect(new Vector2(-250, 115), Vector2.zero), 0f, Vector2.one, 100), 
+            name, 
+            ImageLoader.loadImage(SystemResourceLoader.getSystemResourceLoader(), imgpath)
+        );
     }
 
     /**
@@ -68,7 +73,7 @@ public class UnstableRendererWarning extends UIImage {
     protected void onTick() {
         // Show the pop-up.
         if (emerging && this.transform.getPosition().x < 200) {
-            this.transform.translate(new Point(8, 0));
+            this.transform.translate(new Vector2(8, 0));
 
             if (this.transform.getPosition().x > 200) 
                 emerging = false;
@@ -81,12 +86,17 @@ public class UnstableRendererWarning extends UIImage {
 
         // Retract the popup.
         if (retracting && this.transform.getPosition().x > -250) {
-            this.transform.translate(new Point(-8, 0));
+            this.transform.translate(new Vector2(-8, 0));
 
             if (this.transform.getPosition().x < -250) {
                 retracting = false;
                 Scene.currentScene.removeSprite(this);
             }
         }
+    }
+
+    @Override
+    protected void onDeleted() {
+        Logger.warn("scene.inject.urw", "processing deletion for urw uid " + this._getUID());
     }
 }

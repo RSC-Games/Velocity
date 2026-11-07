@@ -7,8 +7,8 @@ import com.rsc_games.velocity.Scene;
 
 import com.rsc_games.velocity.renderer.DrawInfo;
 import com.rsc_games.velocity.renderer.FrameBuffer;
-import com.rsc_games.velocity.util.Point;
 import com.rsc_games.velocity.util.Transform;
+import com.rsc_games.velocity.util.Vector2;
 
 /**
  * Prints the current screen space mouse coordinates for easier debugging.
@@ -21,13 +21,13 @@ public class MousePointerTracker extends UIText {
     /**
      * Mouse pointer tracker.
      * 
-     * @param pos The screen position.
-     * @param rot The rotation angle of the text.
+     * @param anchor Screen anchor.
+     * @param transform Screen space transform of the object.
      * @param name The name of the sprite.
      * @param c The text color.
      */
-    public MousePointerTracker(Transform transform, String name, Color c) {
-        super(transform, name, "Serif", c);
+    public MousePointerTracker(AnchorPoint anchor, Transform transform, String name, Color c) {
+        super(anchor, transform, name, "Serif", c);
         this.transform.sortOrder = 1;
         this.color = c;
     }
@@ -41,10 +41,10 @@ public class MousePointerTracker extends UIText {
      */
     @Override
     public void renderUI(DrawInfo d, FrameBuffer fb) {    
-        String text = "Mouse: " 
-            + InputSystem.getMousePos().add(Scene.currentScene.getCamera().transform.location.getDrawLoc());
+        String text = "mouse_world_coords: " 
+            + Scene.currentScene.screenToWorldPoint(InputSystem.getMousePos());
 
-        Point coords = d.drawRect.getDrawLoc();
+        Vector2 coords = d.drawRect.getDrawLoc();
         fb.drawText(coords, text, this.font, this.color);
     }
 }

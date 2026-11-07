@@ -1,6 +1,7 @@
 package com.rsc_games.velocity.renderer.window;
 
 import com.rsc_games.velocity.util.Point;
+import com.rsc_games.velocity.util.Vector2;
 
 /**
  * VXRA's generic window system interface. GLFW / DirectX / AWT or any other frame type
@@ -38,7 +39,7 @@ public interface Window {
      * 
      * @return The mouse pointer location on screen relative to the screen.
      */
-    public Point getPointerLocation();
+    public Vector2 getPointerLocation();
 
     /**
      * Enter fullscreen in the current window.

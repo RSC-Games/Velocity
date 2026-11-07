@@ -48,7 +48,7 @@ public class GLRendererImage extends RendererImage {
      * Prevent any possible resource leakage.
      */
     @Override
-    @SuppressWarnings("deprecation")
+    @SuppressWarnings("deprecated")
     protected void finalize() throws Throwable {
         super.finalize();
         this.unlink();

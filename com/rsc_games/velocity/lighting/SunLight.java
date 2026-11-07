@@ -2,7 +2,7 @@ package com.rsc_games.velocity.lighting;
 
 import java.awt.Color;
 
-import com.rsc_games.velocity.util.Point;
+import com.rsc_games.velocity.util.Vector2;
 
 /**
  * Global light source abstraction. Represents an overhead light generally.
@@ -25,9 +25,6 @@ public class SunLight extends LightSource {
      */
     public SunLight(float intensity, Color color) {
         super();
-        if (!lePresent())
-            return;
-
         this.lightid = this.le.newSunLight(intensity, color);
     }
 
@@ -37,9 +34,6 @@ public class SunLight extends LightSource {
      * @param intensity New light intensity.
      */
     public void setIntensity(float intensity) {
-        if (!lePresent())
-            return;
-
         this.getSource().setIntensity(intensity);
     }
 
@@ -56,5 +50,5 @@ public class SunLight extends LightSource {
      * Stubbed function. Unsupported operation.
      */
     // TODO: Remnant of bad abstraction.
-    public void setPos(Point p) {}
+    public void setPos(Vector2 v) {}
 }

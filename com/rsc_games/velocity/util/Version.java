@@ -54,24 +54,6 @@ public class Version {
     }
 
     /**
-     * Parse a version from a string.
-     * @deprecated This function is no longer used across the code base.
-     * 
-     * @param all All numbers in a string.
-     */
-    @Deprecated(since="v0.5.2.0", forRemoval=true)
-    public Version(String all) {
-        if (all.length() != 7) {
-            Logger.error("velocity.util", "Invalid version code (length != 7)!");
-            return;
-        }
-        this.v = Integer.parseInt(all.substring(0, 1));
-        this.major = Integer.parseInt(all.substring(1, 3));
-        this.minor = Integer.parseInt(all.substring(3, 5));
-        this.patch = Integer.parseInt(all.substring(5, 7));
-    }
-
-    /**
      * Check if this current version is newer than the provided one.
      * 
      * @param other The other version.
@@ -108,19 +90,6 @@ public class Version {
     public boolean equals(Version other) {
         return this.v == other.v && this.major == other.major && this.minor == other.minor
             && this.patch == other.patch;
-    }
-
-    /**
-     * @deprecated Remnants of an unused API.
-     * @return This converted to a string.
-     */
-    @Deprecated(since="v0.5.2.0", forRemoval=true)
-    public String toIntString() {
-        String out = "" + this.v;
-        out += ("" + (this.major + 100)).substring(1, 3);
-        out += ("" + (this.minor + 100)).substring(1, 3);
-        out += ("" + (this.patch + 100)).substring(1, 3);
-        return out;
     }
 
     /**

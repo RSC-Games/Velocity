@@ -8,7 +8,7 @@ import org.joml.Vector3f;
 
 import com.rsc_games.velocity.Rect;
 
-import com.rsc_games.velocity.util.Point;
+import com.rsc_games.velocity.util.Vector2;
 
 import static org.lwjgl.opengl.GL11C.GL_FLOAT;
 import static org.lwjgl.opengl.GL11C.GL_LINES;
@@ -97,8 +97,8 @@ public class GLRectRenderer {
     public void drawRectangle(Rect r, int weight, Color c) {
         pipelineFlushIfRequired();
 
-        Point corner = r.getDrawLoc();
-        Point wh = r.getWH();
+        Vector2 corner = r.getDrawLoc();
+        Vector2 wh = r.getSize();
 
         Vector3f[] corners = {
             new Vector3f(corner.x, corner.y, 0),

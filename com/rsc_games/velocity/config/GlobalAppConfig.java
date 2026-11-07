@@ -104,15 +104,6 @@ public class GlobalAppConfig {
     public boolean LOG_MEMORY;
 
     /********************* RENDERER DEBUGGING ***********************/
-    /** 
-     * Disable the pop-up warning for incomplete renderers. With this option enabled,
-     * a warning will instead be injected into the start scene.
-     * 
-     * @deprecated since VXRA is being removed there's no reason to select renderers.
-     */
-    @Deprecated(since="0.7.0.0", forRemoval=true)
-    public boolean SUPPRESS_UNSTABLE_RENDERER_WARNING;
-
     /** Enable the swapchain and draw profiling. */
     public boolean EN_RENDERER_LOGS;
 
@@ -162,7 +153,6 @@ public class GlobalAppConfig {
         this.LOG_MEMORY = false;  // Disable the memory tracing and profiling system.
 
         // Renderer debugging/profiling system.
-        this.SUPPRESS_UNSTABLE_RENDERER_WARNING = true;  // Renderer warning can be lost by DWM.
         this.EN_RENDERER_LOGS = false;  // Takes critical rendering time to log.
         this.EN_RENDERER_PROFILER = false;  // Profiles at a deeper level. Disabled.
         this.PROFILE_SHADERTIME = false;  // Do not track shader execution time.

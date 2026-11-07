@@ -59,7 +59,7 @@ public class CopperheadGL extends RenderPipeline {
         );
 
         // Renderer pre-init complete.
-        System.out.println("[copper] Started Copperhead Rendering Engine. Copyright 2025 RSC Games. All Rights Reserved.");
+        System.out.println("[copper]: Started Copperhead Rendering Engine. Copyright 2025 RSC Games. All Rights Reserved.");
         System.out.println("[copper]: Renderer backend: OpenGL 3.3 Core");
         System.out.println("[copper]: Running renderer engine CopperheadGL (version " + COPPERHEADGL_VERSION + ")");
     }

@@ -2,7 +2,7 @@ package com.rsc_games.velocity;
 
 import com.rsc_games.velocity.Line;
 import com.rsc_games.velocity.util.Logger;
-import com.rsc_games.velocity.util.Point;
+import com.rsc_games.velocity.util.Vector2;
 
 /**
  * Velocity's line representation. Represents a line at two distinct points.
@@ -11,12 +11,12 @@ public class Line {
     /**
      * The starting location of the line.
      */
-    private Point start;
+    private Vector2 start;
 
     /**
      * The ending location of the line.
      */
-    private Point end;
+    private Vector2 end;
 
     /**
      * The currently cached slope.
@@ -39,7 +39,7 @@ public class Line {
      * @param start The start point.
      * @param end The end point.
      */
-    public Line(Point start, Point end) {
+    public Line(Vector2 start, Vector2 end) {
         this.start = start;
         this.end = end;
         updateMB();
@@ -97,13 +97,13 @@ public class Line {
      * For a horizontal line (default), will return -dist if below the line and +dist if
      * above the line. Intersecting is 0;
      * 
-     * @param p The point to get the side from.
+     * @param v The point to get the side from.
      * @return -distance below or +dist above.
      */
-    private float getSide(Point p) {
+    private float getOnSide(Vector2 v) {
         if (isVert) 
-            return p.x - this.start.x;
-        return p.y - calcPoint(p.x);
+            return v.x - this.start.x;
+        return v.y - calcPoint(v.x);
     }
 
     /**
@@ -122,13 +122,13 @@ public class Line {
      * occur. For vertical lines (slope >= 1), y-based culling will occur.
      * For a vertical line we will also use y-based culling.
      * 
-     * @param p The point to test.
+     * @param v The point to test.
      * @return Whether the point is close enough to the line to test collision.
      */
-    private boolean pointInRange(Point p) {
+    private boolean vecInRange(Vector2 v) {
         if (Math.abs(this.m) >= 1f || isVert)
-            return !(p.y < Math.min(start.y, end.y) || p.y >= Math.max(start.y, end.y)); // Y-based
-        return !(p.x < Math.min(start.x, end.x) || p.x >= Math.max(start.x, end.x) ); // X-based
+            return !(v.y < Math.min(start.y, end.y) || v.y >= Math.max(start.y, end.y)); // Y-based
+        return !(v.x < Math.min(start.x, end.x) || v.x >= Math.max(start.x, end.x) ); // X-based
     }
 
     /**
@@ -136,7 +136,7 @@ public class Line {
      * 
      * @return The starting point.
      */
-    public Point getStart() {
+    public Vector2 getStart() {
         return this.start;
     }
 
@@ -145,7 +145,7 @@ public class Line {
      * 
      * @return The ending point.
      */
-    public Point getEnd() {
+    public Vector2 getEnd() {
         return this.end;
     }
 
@@ -170,22 +170,23 @@ public class Line {
      * @return Whether they overlap.
      */
     public boolean overlaps(Rect other) {
-        Point pos = other.getDrawLoc();
-        Point wh = new Point(other.getW(), other.getH());
+        Vector2 tl = other.getDrawLoc();
+        Vector2 wh = other.getSize();
 
-        Point[] rPoints = new Point[] {
-            pos,  // Top left
-            new Point(pos.x + wh.x, pos.y),  // Top right
-            new Point(pos.x, pos.y + wh.y),  // Bottom left
-            pos.add(wh)  // Bottom right
+        Vector2[] rPoints = new Vector2[] {
+            tl,  // Top left
+            new Vector2(tl.x + wh.x, tl.y),  // Top right
+            new Vector2(tl.x, tl.y + wh.y),  // Bottom left
+            tl.add(wh)  // Bottom right
         };
 
         boolean[] pInRange = new boolean[4];
         int inRange = 0;
         boolean anyTrue = false;
+
         for (int i = 0; i < 4; i++) {
-            Point t = rPoints[i];
-            if (pointInRange(t)) {
+            Vector2 t = rPoints[i];
+            if (vecInRange(t)) {
                 anyTrue = true;
                 pInRange[i] = true;
                 inRange++;
@@ -202,8 +203,8 @@ public class Line {
             if (!pInRange[i]) 
                 continue;
 
-            Point t = rPoints[i];
-            distances[ir] = getSide(t);
+            Vector2 t = rPoints[i];
+            distances[ir] = getOnSide(t);
             ir++;
         }
 

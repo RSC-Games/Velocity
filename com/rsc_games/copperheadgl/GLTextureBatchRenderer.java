@@ -11,7 +11,6 @@ import com.rsc_games.velocity.config.GlobalAppConfig;
 import com.rsc_games.velocity.renderer.DrawInfo;
 import com.rsc_games.velocity.renderer.RendererImage;
 import com.rsc_games.velocity.util.Logger;
-import com.rsc_games.velocity.util.Point;
 import com.rsc_games.velocity.util.Vector2;
 
 import static org.lwjgl.opengl.GL11C.GL_FLOAT;
@@ -261,12 +260,12 @@ public class GLTextureBatchRenderer {
         }
 
         // Calculate rect corner locations (and apply transforms!)
-        Point centerPoint = drawInfo.drawRect.getPos();
+        Vector2 centerPoint = drawInfo.drawRect.getPos();
         Vector3f center = new Vector3f(centerPoint.x, centerPoint.y, 0f);
 
         // BUGFIX: Eliminate tile gaps from rounding error when using virtual resolution.
         // GL_CLAMP_TO_EDGE required too.
-        Vector2 radius = new Vector2(drawInfo.drawRect.getWH()).div(2);
+        Vector2 radius = drawInfo.drawRect.getSize().div(2);
         //radius = new Vector2((float)Math.ceil(radius.x), (float)Math.ceil(radius.y));
 
         Vector3f scale = new Vector3f(drawInfo.scale.x, drawInfo.scale.y, 1);

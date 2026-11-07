@@ -6,7 +6,7 @@ import java.util.ArrayList;
 
 import com.rsc_games.velocity.InputSystem;
 import com.rsc_games.velocity.renderer.window.Window;
-import com.rsc_games.velocity.util.Point;
+import com.rsc_games.velocity.util.Vector2;
 
 /**
  * Velocity's input system and HID event handler. Allows access to HID events
@@ -77,13 +77,13 @@ public class InputSystem {
         mouseDown.clear();
         mouseUp.clear();
 
-        publishKeyPresses();
+        postInputEvents();
     }
 
     /**
      * Update the currently visible keypresses/mouse presses with the cached ones.
      */
-    private void publishKeyPresses() {
+    private void postInputEvents() {
         keysDown.addAll(keysDownBuffer);
         keysDownBuffer.clear();
         keysUp.addAll(keysUpBuffer);
@@ -183,7 +183,7 @@ public class InputSystem {
      * 
      * @return Mouse location in the window.
      */
-    public static Point getMousePos() {
+    public static Vector2 getMousePos() {
         Window window = PipelineManager.getPipeline().getWindow();
         return window.getPointerLocation();
     }

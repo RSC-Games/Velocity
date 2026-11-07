@@ -4,8 +4,8 @@ import com.rsc_games.velocity.renderer.DrawInfo;
 import com.rsc_games.velocity.renderer.FrameBuffer;
 import com.rsc_games.velocity.renderer.RendererImage;
 import com.rsc_games.velocity.system.ImageLoader;
-import com.rsc_games.velocity.util.Point;
 import com.rsc_games.velocity.util.Transform;
+import com.rsc_games.velocity.util.Vector2;
 
 /**
  * Basic image rendered on a UI panel.
@@ -19,15 +19,15 @@ public abstract class UIImage extends UIRenderable {
     /**
      * Create a UIImage.
      * 
-     * @param pos The offset transform for the image.
-     * @param rot The image rotation angle.
+     * @param anchor UI element screen anchoring.
+     * @param transform Screen space UI element transform.
      * @param name The name of the sprite.
      * @param imagename The image filepath.
      */
-    public UIImage(Transform transform, String name, String imagename) {
-        super(transform, name);
+    public UIImage(AnchorPoint anchor, Transform transform, String name, String imagename) {
+        super(anchor, transform, name);
         this.img = ImageLoader.loadImage(imagename);
-        this.transform.updateRect(new Point(img.getWidth(), img.getHeight()));
+        this.transform.updateRect(new Vector2(img.getWidth(), img.getHeight()));
     }
 
     /**
@@ -38,10 +38,10 @@ public abstract class UIImage extends UIRenderable {
      * @param name The name of the sprite.
      * @param imageHnd The image reference.
      */
-    public UIImage(Transform transform, String name, RendererImage imageHnd) {
-        super(transform, name);
+    public UIImage(AnchorPoint anchor, Transform transform, String name, RendererImage imageHnd) {
+        super(anchor, transform, name);
         this.img = imageHnd;
-        this.transform.updateRect(new Point(img.getWidth(), img.getHeight()));
+        this.transform.updateRect(new Vector2(img.getWidth(), img.getHeight()));
     }
 
     /**

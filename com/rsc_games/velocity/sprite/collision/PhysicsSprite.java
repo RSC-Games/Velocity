@@ -6,7 +6,6 @@ import com.rsc_games.velocity.Rect;
 
 import com.rsc_games.velocity.renderer.DrawInfo;
 import com.rsc_games.velocity.renderer.FrameBuffer;
-import com.rsc_games.velocity.util.Point;
 import com.rsc_games.velocity.util.Transform;
 import com.rsc_games.velocity.util.Vector2;
 
@@ -33,7 +32,7 @@ public class PhysicsSprite extends DynamicSprite {
      */
     public PhysicsSprite(Transform transform, String name, String image, float gravityScale) {
         super(transform, name, image);
-        this.velocity = new Vector2(Point.zero);
+        this.velocity = Vector2.zero.clone();
         this.gravityScale = gravityScale;
     }
 
@@ -53,7 +52,7 @@ public class PhysicsSprite extends DynamicSprite {
             this.velocity.x = 0;
 
         // Move the rigidbody.
-        this.transform.translate(new Point(velocity));
+        this.transform.translate(velocity);
     }
 
     /**
@@ -65,27 +64,9 @@ public class PhysicsSprite extends DynamicSprite {
     @Override
     public void DEBUG_render(FrameBuffer fb, DrawInfo info) {
         super.DEBUG_render(fb, info);
-        Point pos = info.drawRect.getPos();
+        Vector2 pos = info.drawRect.getPos();
 
         Rect drect = new Rect(pos, this.col.getW(), this.col.getH());
         fb.drawRect(drect, 1, new Color(80, 80, 255), false);
-    }
-
-    /**
-     * Clamp a movement vector for a sprite.
-     * 
-     * @param mv Move vector.
-     * @return Clamped move vector.
-     */
-    protected Point clampMove(Point mv) {
-        if (moveDir[DynamicEntity.DIR_UP])
-            mv.y = mv.y < 0 ? 0 : mv.y;
-        if (moveDir[DynamicEntity.DIR_DOWN])
-            mv.y = mv.y > 0 ? 0 : mv.y;
-        if (moveDir[DynamicEntity.DIR_LEFT])
-            mv.x = mv.x < 0 ? 0 : mv.x;
-        if (moveDir[DynamicEntity.DIR_RIGHT])
-            mv.x = mv.x > 0 ? 0 : mv.x;
-        return mv;
     }
 }

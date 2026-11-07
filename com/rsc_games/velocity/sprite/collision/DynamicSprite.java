@@ -16,8 +16,8 @@ import com.rsc_games.velocity.sprite.collision.DynamicPredicate;
 import com.rsc_games.velocity.sprite.collision.DynamicSprite;
 import com.rsc_games.velocity.sprite.collision.LinePredicate;
 import com.rsc_games.velocity.sprite.collision.RectPredicate;
-import com.rsc_games.velocity.util.Point;
 import com.rsc_games.velocity.util.Transform;
+import com.rsc_games.velocity.util.Vector2;
 
 /**
  * Velocity's standard implementation of the DynamicEntity system. Handles collision
@@ -38,7 +38,7 @@ public class DynamicSprite extends ImageSprite implements DynamicEntity, Collida
     /**
      * Offset for the collider rect.
      */
-    protected Point coffset = Point.zero;
+    protected Vector2 coffset = Vector2.zero.clone();
 
     /**
      * Move directions as specified by DynamicEntity.
@@ -49,7 +49,7 @@ public class DynamicSprite extends ImageSprite implements DynamicEntity, Collida
     /**
      * Body location last frame.
      */
-    private Point lastFramePos;
+    private Vector2 lastFramePos;
 
     // TODO: Debug information
     private ArrayList<Rect> cachedRects;
@@ -63,8 +63,8 @@ public class DynamicSprite extends ImageSprite implements DynamicEntity, Collida
      * @param image The sprite image path.
      */
     public DynamicSprite(Transform transform, String name, String image) {
-        super(transform, name, image);
-        this.col = this.transform.location.copy();
+        super(transform.clone(), name, image);
+        this.col = this.transform.location.clone();
         this.lastFramePos = transform.getPosition();
         this.cachedRects = new ArrayList<>();
     }
@@ -74,7 +74,7 @@ public class DynamicSprite extends ImageSprite implements DynamicEntity, Collida
      * 
      * @param offset Rect offset.
      */
-    protected void setOffset(Point offset) {
+    protected void setOffset(Vector2 offset) {
         this.coffset = offset;
     }
 
@@ -96,7 +96,7 @@ public class DynamicSprite extends ImageSprite implements DynamicEntity, Collida
 
         // Determine the absolute direction this body is moving.
         // Required for properly displacing the body.
-        Point movementDelta = this.transform.getPosition().sub(lastFramePos);
+        Vector2 movementDelta = this.transform.getPosition().sub(lastFramePos);
         
         //if (movementDelta.x != 0 || movementDelta.y != 0)
         //    System.out.println("movement delta " + movementDelta);
@@ -145,12 +145,12 @@ public class DynamicSprite extends ImageSprite implements DynamicEntity, Collida
             // object's radius, this will produce excellent results. In our implementation, we 
             // limit the maximum number of samples, so very high speeds will sometimes result in 
             // problems; this is something that can be tweaked based on your specific application.
-            Point colPos = col.getPos();
-            Point halfSz = col.getWH().div(2);
+            Vector2 colPos = col.getPos();
+            Vector2 halfSz = col.getSize().div(2);
             
             // Up sense (Working)
-            Rect hitCol = new Rect(colPos.sub(new Point(0, halfSz.y)), new Point(col.getW() - 2, 2));
-            if (hitN(hitCol, other, new Point(0, -1), movementDelta.y < 0 ? Math.abs(movementDelta.y) : 1)) {
+            Rect hitCol = new Rect(colPos.sub(new Vector2(0, halfSz.y)), new Vector2(col.getW() - 2, 2));
+            if (hitN(hitCol, other, Vector2.up, movementDelta.y < 0 ? (int)Math.abs(movementDelta.y) : 1)) {
                 //System.out.println("Hit thing above");
                 hit = true;
                 moveDir[DIR_UP] = true;
@@ -159,8 +159,8 @@ public class DynamicSprite extends ImageSprite implements DynamicEntity, Collida
             cachedRects.add(hitCol);
 
             // Down sense (Working)
-            hitCol = new Rect(colPos.add(new Point(0, halfSz.y)), new Point(col.getW() - 2, 2));
-            if (hitN(hitCol, other, new Point(0, 1), movementDelta.y > 0 ? Math.abs(movementDelta.y) : 1)) {
+            hitCol = new Rect(colPos.add(new Vector2(0, halfSz.y)), new Vector2(col.getW() - 2, 2));
+            if (hitN(hitCol, other, Vector2.down, movementDelta.y > 0 ? (int)Math.abs(movementDelta.y) : 1)) {
                 //System.out.println("Hit thing below");
                 hit = true;
                 moveDir[DIR_DOWN] = true;
@@ -169,8 +169,8 @@ public class DynamicSprite extends ImageSprite implements DynamicEntity, Collida
             cachedRects.add(hitCol);
 
             // Left sense (BROKEN)
-            hitCol = new Rect(colPos.sub(new Point(halfSz.x + 1, 0)), new Point(2, col.getH() - 2));
-            if (hitN(hitCol, other, new Point(-1, 0), movementDelta.x < 0 ? Math.abs(movementDelta.x) : 3)) {
+            hitCol = new Rect(colPos.sub(new Vector2(halfSz.x + 1, 0)), new Vector2(2, col.getH() - 2));
+            if (hitN(hitCol, other, Vector2.left, movementDelta.x < 0 ? (int)Math.abs(movementDelta.x) : 3)) {
                 //System.out.println("Hit thing left");
                 hit = true;
                 moveDir[DIR_LEFT] = true;
@@ -179,8 +179,8 @@ public class DynamicSprite extends ImageSprite implements DynamicEntity, Collida
             cachedRects.add(hitCol);
 
             // Right sense (FIXED DO NOT TOUCH IF YOU VALUE YOUR LIFE)
-            hitCol = new Rect(colPos.add(new Point(halfSz.x + 1, 0)), new Point(2, col.getH() - 2));
-            if (hitN(hitCol, other, new Point(1, 0), movementDelta.x > 0 ? Math.abs(movementDelta.x) : 2)) {
+            hitCol = new Rect(colPos.add(new Vector2(halfSz.x + 1, 0)), new Vector2(2, col.getH() - 2));
+            if (hitN(hitCol, other, Vector2.right, movementDelta.x > 0 ? (int)Math.abs(movementDelta.x) : 2)) {
                 //System.out.println("Hit thing right");
                 hit = true;  
                 moveDir[DIR_RIGHT] = true;
@@ -225,7 +225,7 @@ public class DynamicSprite extends ImageSprite implements DynamicEntity, Collida
      * @param steps Maximum step count.
      * @return Whether the collidable was hit or not.
      */
-    private boolean hitN(Rect r, Sprite other, Point step, int steps) {
+    private boolean hitN(Rect r, Sprite other, Vector2 step, int steps) {
         CPredicate p;
 
         if (other instanceof LineCollider)
@@ -296,14 +296,14 @@ public class DynamicSprite extends ImageSprite implements DynamicEntity, Collida
     @Override
     public void DEBUG_render(FrameBuffer fb, DrawInfo info) {
         super.DEBUG_render(fb, info);
-        Point pos = info.drawRect.getPos();
+        Vector2 pos = info.drawRect.getPos();
 
         Rect drect = new Rect(pos, this.col.getW(), this.col.getH());
         fb.drawRect(drect, 1, new Color(255, 0, 255), false);
 
         for (Rect sweeper : cachedRects) {
-            Point delta = sweeper.getPos().sub(col.getPos());
-            Point sweeperLoc = delta.add(pos);
+            Vector2 delta = sweeper.getPos().sub(col.getPos());
+            Vector2 sweeperLoc = delta.add(pos);
             sweeper.setPos(sweeperLoc);
 
             fb.drawRect(sweeper, 1, new Color(255, 0, 255), false);
@@ -316,7 +316,7 @@ public class DynamicSprite extends ImageSprite implements DynamicEntity, Collida
      * @param mv Move vector.
      * @return Clamped move vector.
      */
-    protected Point clampMove(Point mv) {
+    protected Vector2 clampMove(Vector2 mv) {
         if (moveDir[DynamicEntity.DIR_UP])
             mv.y = mv.y < 0 ? 0 : mv.y;
         if (moveDir[DynamicEntity.DIR_DOWN])

@@ -2,12 +2,13 @@ package com.rsc_games.velocity.lighting;
 
 import java.awt.Color;
 
-import com.rsc_games.velocity.util.Point;
+import com.rsc_games.velocity.util.Vector2;
 
 /**
  * Internal engine lighting representation. By default you must implement
  * at least xxSunLight and xxPointLight.
  */
+// TODO: this is implemented so badly... it needs to go.
 public abstract class InternalLightSource {
     /**
      * Internal light intensity.
@@ -31,7 +32,7 @@ public abstract class InternalLightSource {
      * 
      * @param pos New light position.
      */
-    public abstract void setPos(Point pos);
+    public abstract void setPos(Vector2 pos);
 
     /**
      * Get the light unique identifier. Generally used for looking up the light

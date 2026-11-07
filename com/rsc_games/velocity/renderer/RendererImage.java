@@ -3,6 +3,7 @@ package com.rsc_games.velocity.renderer;
 import java.awt.image.BufferedImage;
 
 import com.rsc_games.velocity.renderer.RendererImage;
+import com.rsc_games.velocity.util.Vector2;
 
 /**
  * Velocity's basic image representation. Not an image in itself, it references
@@ -60,7 +61,14 @@ public abstract class RendererImage {
         return h;
     }
 
-
+    /**
+     * Get the image width and height in a single go.
+     * 
+     * @return Image dimensions.
+     */
+    public Vector2 getSize() {
+        return new Vector2(w, h);
+    }
 
     /**
      * Copy this image reference. 

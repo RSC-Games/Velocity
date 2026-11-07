@@ -19,7 +19,7 @@ import com.rsc_games.velocity.sprite.ui.internal.UnstableRendererWarning;
 import com.rsc_games.velocity.util.Logger;
 import com.rsc_games.velocity.util.MemTracerUtil;
 import com.rsc_games.velocity.util.Persistence;
-import com.rsc_games.velocity.util.Point;
+import com.rsc_games.velocity.util.Vector2;
 import com.rsc_games.velocity.util.Warnings;
 
 /**
@@ -118,15 +118,17 @@ public class Scene {
         
         // Force GPU texture heap to be cleaned out.
         PipelineManager.getPipeline().forceGCRun();
-    
+
+        // Inject the unstable renderer warning if the pop-up warning is suppressed.
+        // NOTE: injection used to happen after init and caused a tick after deletion for the
+        // renderer warning
+        if (!PipelineManager.getPipeline().getFeatureSet().FEAT_required)
+            currentScene.sprites.add(new UnstableRendererWarning("Unstable Renderer Warning", 
+                                                       "./com/rsc_games/velocity/resources/bad_renderer.png"));
+
         // Start the last scene in the queue on this pass.
         currentScene.init();
         sceneQueue.clear();
-
-        // Inject the unstable renderer warning if the pop-up warning is suppressed.
-        if (!PipelineManager.getPipeline().getFeatureSet().FEAT_required && GlobalAppConfig.bcfg.SUPPRESS_UNSTABLE_RENDERER_WARNING)
-            currentScene.addSprite(new UnstableRendererWarning("Unstable Renderer Warning", 
-                                                       "./com/rsc_games/velocity/resources/bad_renderer.png"));
 
         // Scene loading memory diagnostics.
         if (GlobalAppConfig.bcfg.LOG_MEMORY) {
@@ -234,7 +236,7 @@ public class Scene {
         this.sprites = new ArrayList<Sprite>();
 
         // Required for scene initialization (though may be removed eventually)
-        sprites.add(new Camera(new Point(0, 0)));
+        sprites.add(new Camera(Vector2.zero));
     }
 
     /**
@@ -311,8 +313,8 @@ public class Scene {
      * @param s Sprite to remove.
      */
     public void removeSprite(Sprite s) {
-        s.delete();
         this.sprites.remove(s);
+        s.delete();
     }
 
     /**
@@ -346,8 +348,8 @@ public class Scene {
      * @param screenP Position in screen space.
      * @return Position in world space.
      */
-    public Point screenToWorldPoint(Point screenP) {
-        Point cameraPos = this.camera.transform.location.getDrawLoc();
+    public Vector2 screenToWorldPoint(Vector2 screenP) {
+        Vector2 cameraPos = this.camera.transform.location.getDrawLoc();
         return screenP.add(cameraPos);
     }
 
@@ -357,8 +359,8 @@ public class Scene {
      * @param screenP Position in world space.
      * @return Position in screen space.
      */
-    public Point worldToScreenPoint(Point worldP) {
-        Point cameraPos = this.camera.transform.location.getPos();
+    public Vector2 worldToScreenPoint(Vector2 worldP) {
+        Vector2 cameraPos = this.camera.transform.location.getPos();
         return worldP.sub(cameraPos);
     }
 
@@ -393,6 +395,17 @@ public class Scene {
         // VELOCITY BUGFIX (v0.5.1.6): Removing sprites at init time causes some
         // sprites never to be initialized.
         forceInitAllSprites();
+
+        // VELOCITY BUGFIX: Some sprites delete themselves at init time. Fixed
+        // in v0.7.0.2
+        // Remove all sprite entries that are already deleted.
+        @SuppressWarnings("unchecked")
+        ArrayList<Sprite> activeSprites = (ArrayList<Sprite>)this.sprites.clone();
+
+        for (Sprite s : activeSprites) {
+            if (s.hasReachedState(Sprite.State.DELETED))
+                this.sprites.remove(s);
+        }
     }
 
     /**
@@ -443,9 +456,10 @@ public class Scene {
         // sprites introduced into the scene context are deferred until the next tick.
         @SuppressWarnings("unchecked")
         ArrayList<Sprite> simObjects = (ArrayList<Sprite>)this.sprites.clone();
-        for (Sprite s : simObjects) {
+
+        // TODO: delta time inject here!!
+        for (Sprite s : simObjects)
             s.tick();
-        }
 
         // Build collision geometry (probably doesn't need to happen every frame)
         // Doesn't use simObjects since no context modification will occur and allows
@@ -488,7 +502,7 @@ public class Scene {
      * @param uifb Supplied UI framebuffer
      */
     public void render(FrameBuffer fb, FrameBuffer uifb) {
-        Point cPos = camera.transform.location.getDrawLoc();
+        Vector2 camPos = camera.transform.location.getDrawLoc();
     
         for (Sprite s : this.sprites) {
             // Note: Camera position will be important later on.
@@ -496,9 +510,9 @@ public class Scene {
             if (s instanceof UIRenderable) {
                 UIRenderable uis = (UIRenderable) s;
                 DrawInfo info = new DrawInfo(
-                    uis.transform.location.copy(), 
+                    uis.getScreenSpaceRect(),
                     uis.transform.rotation, 
-                    new Point(uis.transform.scale), 
+                    uis.transform.scale.clone(), 
                     uis.transform.sortOrder // Sort layer default 0.
                 );
 
@@ -506,13 +520,13 @@ public class Scene {
             }
             else if (s instanceof Renderable) {
                 Renderable is = (Renderable) s;
-                Rect renderableRect = is.transform.location.copy();
-                renderableRect.translate(cPos.mult(-1));
+                Rect renderableRect = is.transform.location.clone();
+                renderableRect.translate(camPos.mult(-1));
 
                 DrawInfo info = new DrawInfo(
                     renderableRect,
                     is.transform.rotation,
-                    new Point(is.transform.scale),
+                    is.transform.scale.clone(),
                     is.transform.sortOrder
                 );
 
@@ -537,7 +551,7 @@ public class Scene {
      */
     // TODO: make debug render function more like the standard render function to avoid
     // unnecessary complexity.
-    public void DEBUG_render(FrameBuffer fb, Point cp, float[] sf) {    
+    public void DEBUG_render(FrameBuffer fb, Vector2 camPos, float[] sf) {    
         // Since this runs in parallel with the main thread we'll operate on a duplicate.
         @SuppressWarnings("unchecked")
         ArrayList<Sprite> dups = (ArrayList<Sprite>)this.sprites.clone();
@@ -546,14 +560,14 @@ public class Scene {
             if (s == null) 
                 Logger.warn("renderer.debug_renderer", "Provided sprite for debug render is NULL!");
 
-            Rect inRect = s.transform.location.copy();
-            inRect.setPos(inRect.getPos().sub(cp));
+            Rect inRect = s.transform.location.clone();
+            inRect.translate(camPos.mult(-1f));
 
             DrawInfo info = new DrawInfo(
                 inRect, 
                 0f, 
-                Point.zero, 
-                1000
+                Vector2.zero.clone(), 
+                10000
             );
 
             // Renderable support not yet implemented.

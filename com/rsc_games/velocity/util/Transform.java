@@ -19,7 +19,7 @@ public class Transform implements Cloneable {
     /**
      * Current object scale.
      */
-    public Point scale;
+    public Vector2 scale;
 
     /**
      * Z layer of the current object.
@@ -34,7 +34,7 @@ public class Transform implements Cloneable {
      * @param scale Current scale.
      * @param sortOrder Z sorting layer.
      */
-    public Transform(Rect location, float rotation, Point scale, int sortOrder) {
+    public Transform(Rect location, float rotation, Vector2 scale, int sortOrder) {
         this.location = location;
         this.rotation = rotation;
         this.scale = scale;
@@ -49,10 +49,10 @@ public class Transform implements Cloneable {
      * @param scale Current scale.
      * @param sortOrder Z sorting layer.
      */
-    public Transform(Point location, float rotation, Point scale, int sortOrder) {
-        this.location = new Rect(location, new Point(0, 0));
+    public Transform(Vector2 location, float rotation, Vector2 scale, int sortOrder) {
+        this.location = new Rect(location.clone(), Vector2.zero.clone());
         this.rotation = rotation;
-        this.scale = new Point(scale);
+        this.scale = scale.clone();
         this.sortOrder = sortOrder;
     } 
 
@@ -63,7 +63,7 @@ public class Transform implements Cloneable {
      * @param location Sprite rect.
      */
     public Transform(Rect location) {
-        this(location, 0f, new Point(1, 1), 0);
+        this(location.clone(), 0f, Vector2.one.clone(), 0);
     }
 
     /**
@@ -72,8 +72,8 @@ public class Transform implements Cloneable {
      * 
      * @param location Sprite center position.
      */
-    public Transform(Point location) {
-        this(new Rect(location, new Point(0, 0)), 0f, new Point(1, 1), 0);
+    public Transform(Vector2 location) {
+        this(new Rect(location.clone(), Vector2.zero.clone()), 0f, Vector2.one.clone(), 0);
     }
 
     /**
@@ -82,7 +82,7 @@ public class Transform implements Cloneable {
      * 
      */
     public Transform() {
-        this(Point.zero);
+        this(Vector2.zero.clone());
     }
 
     /**
@@ -93,7 +93,7 @@ public class Transform implements Cloneable {
      * @param rotation Current rotation.
      */
     public Transform(Rect location, float rotation) {
-        this(location, rotation, new Point(1, 1), 0);
+        this(location.clone(), rotation, Vector2.one.clone(), 0);
     }
 
     /**
@@ -103,8 +103,8 @@ public class Transform implements Cloneable {
      * @param location Sprite rect.
      * @param scale Sprite scaling.
      */
-    public Transform(Rect location, Point scale) {
-        this(location, 0f, scale, 0);
+    public Transform(Rect location, Vector2 scale) {
+        this(location.clone(), 0f, scale.clone(), 0);
     }
 
     /**
@@ -115,7 +115,7 @@ public class Transform implements Cloneable {
      * @param sortOrder Sprite rendering order.
      */
     public Transform(Rect location, int sortOrder) {
-        this(location, 0f, new Point(1, 1), sortOrder);
+        this(location.clone(), 0f, Vector2.one.clone(), sortOrder);
     }
 
     /**
@@ -126,8 +126,8 @@ public class Transform implements Cloneable {
      * @param rotation Sprite Z rotation.
      * @param scale Sprite scaling.
      */
-    public Transform(Rect location, float rotation, Point scale) {
-        this(location, rotation, scale, 0);
+    public Transform(Rect location, float rotation, Vector2 scale) {
+        this(location.clone(), rotation, scale.clone(), 0);
     }
 
     /**
@@ -135,7 +135,7 @@ public class Transform implements Cloneable {
      * 
      * @param bounds The new width and height.
      */
-    public void updateRect(Point bounds) {
+    public void updateRect(Vector2 bounds) {
         this.location.setWH(bounds);
     }
 
@@ -144,7 +144,7 @@ public class Transform implements Cloneable {
      * 
      * @param position New center position.
      */
-    public void setPosition(Point position) {
+    public void setPosition(Vector2 position) {
         this.location.setPos(position);
     }
 
@@ -153,7 +153,7 @@ public class Transform implements Cloneable {
      * 
      * @return Current center location.
      */
-    public Point getPosition() {
+    public Vector2 getPosition() {
         return this.location.getPos();
     }
 
@@ -162,7 +162,7 @@ public class Transform implements Cloneable {
      * 
      * @param delta Distance to move.
      */
-    public void translate(Point delta) {
+    public void translate(Vector2 delta) {
         this.location.translate(delta);
     }
 
@@ -189,8 +189,8 @@ public class Transform implements Cloneable {
      * 
      * @param scale New absolute scale.
      */
-    public void setScale(Point scale) {
-        this.scale = scale;
+    public void setScale(Vector2 scale) {
+        this.scale = scale.clone();
     }
 
     /**
@@ -207,6 +207,6 @@ public class Transform implements Cloneable {
      */
     @Override
     public Transform clone() {
-        return new Transform(location.copy(), rotation, new Point(scale), sortOrder);
+        return new Transform(location.clone(), rotation, scale.clone(), sortOrder);
     }
 }

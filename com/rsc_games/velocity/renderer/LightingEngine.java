@@ -3,7 +3,7 @@ package com.rsc_games.velocity.renderer;
 import java.util.HashMap;
 
 import com.rsc_games.velocity.lighting.InternalLightSource;
-import com.rsc_games.velocity.util.Point;
+import com.rsc_games.velocity.util.Vector2;
 
 import java.awt.image.BufferedImage;
 import java.awt.Color;
@@ -32,13 +32,13 @@ public abstract class LightingEngine {
      * Internally create a light. Callback from {@code engine.lighting.PointLight}
      * on instantiation. Color info should be converted internally to 3 floats.
      * 
-     * @param p Initial light location.
+     * @param v Initial light location.
      * @param r Initial light radius.
      * @param intensity Initial light intensity.
      * @param c Initial light color (specified as int ranges 0-255)
      * @return Unique Light ID.
      */
-    public abstract long newPointLight(Point p, float r, float intensity, Color c);
+    public abstract long newPointLight(Vector2 v, float r, float intensity, Color c);
 
     /**
      * Internally create a light. Callback from {@code engine.lighting.SunLight}
@@ -66,7 +66,8 @@ public abstract class LightingEngine {
      * @param in Input texture.
      * @return Shaded and illuminated texture.
      */
-    public abstract BufferedImage illuminate(Point loc, BufferedImage in);
+    // TODO: ...why exactly is this publicly visible?
+    public abstract BufferedImage illuminate(Vector2 loc, BufferedImage in);
 
 
 

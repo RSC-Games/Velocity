@@ -4,8 +4,7 @@ import java.awt.Color;
 
 import com.rsc_games.copperheadgl.GLLightingEngine;
 import com.rsc_games.velocity.Rect;
-
-import com.rsc_games.velocity.util.Point;
+import com.rsc_games.velocity.util.Vector2;
 
 public class GLSunLight extends GLLightSource {
 
@@ -19,7 +18,7 @@ public class GLSunLight extends GLLightSource {
     }
 
     @Override
-    public void setPos(Point pos) {
+    public void setPos(Vector2 pos) {
         throw new UnsupportedOperationException("Cannot set position on a SunLight!");
     }
 

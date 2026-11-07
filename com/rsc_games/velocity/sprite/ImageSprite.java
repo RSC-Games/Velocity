@@ -1,12 +1,11 @@
 package com.rsc_games.velocity.sprite;
 
 import com.rsc_games.velocity.util.Transform;
-
+import com.rsc_games.velocity.util.Vector2;
 import com.rsc_games.velocity.renderer.DrawInfo;
 import com.rsc_games.velocity.renderer.FrameBuffer;
 import com.rsc_games.velocity.renderer.RendererImage;
 import com.rsc_games.velocity.system.ImageLoader;
-import com.rsc_games.velocity.util.Point;
 
 /**
  * A basic sprite with an image that can be drawn on-screen.
@@ -20,8 +19,7 @@ public class ImageSprite extends Renderable {
     /**
      * Create an image sprite.
      * 
-     * @param pos The center position of the sprite.
-     * @param rot The image angle.
+     * @param transform The center position of the sprite.
      * @param name The name of the sprite.
      * @param image The image path.
      */
@@ -31,7 +29,7 @@ public class ImageSprite extends Renderable {
         // Only load an image if provided
         if (image != null) {
             this.img = ImageLoader.loadImage(image);
-            this.transform.updateRect(new Point(img.getWidth(), img.getHeight()));
+            this.transform.updateRect(new Vector2(img.getWidth(), img.getHeight()));
         }
     }
 
@@ -50,7 +48,7 @@ public class ImageSprite extends Renderable {
         // Only use image properties if one is provided.
         this.img = image;
         if (image != null)
-            this.transform.updateRect(new Point(img.getWidth(), img.getHeight()));
+            this.transform.updateRect(new Vector2(img.getWidth(), img.getHeight()));
     }
 
     /**

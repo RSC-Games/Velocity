@@ -1,104 +1,111 @@
 package com.rsc_games.velocity.audio;
 
-import javax.sound.sampled.Clip;
-//import javax.sound.sampled.TargetDataLine;
-import javax.sound.sampled.AudioSystem;
-//import javax.sound.sampled.AudioFormat;
-import javax.sound.sampled.AudioInputStream;
-import javax.sound.sampled.DataLine;
+import static org.lwjgl.openal.AL10.AL_GAIN;
+import static org.lwjgl.openal.AL10.AL_PITCH;
+import static org.lwjgl.openal.AL10.AL_ROLLOFF_FACTOR;
+import static org.lwjgl.openal.AL10.alSourcePause;
+import static org.lwjgl.openal.AL10.alSourcePlay;
+import static org.lwjgl.openal.AL10.alSourceRewind;
+import static org.lwjgl.openal.AL10.alSourceStop;
+import static org.lwjgl.openal.AL10.alSourcef;
 
-import com.rsc_games.velocity.system.ResourceLoader;
-import com.rsc_games.velocity.util.Logger;
-
-/**
- * Velocity AudioClip representation. Stores a deduplicated audioclip in memory. Useful for
- * fast playback of small audio files (for like SFX or something.)
- */
 public class AudioClip {
-    /**
-     * The internal clip.
-     */
-    private Clip clip;  // Targetdataline for streamed.
+    AudioEngine engine;
+    long bufferID;
+    int sourceID;
 
     /**
-     * Create an audio clip for playback.
+     * Create a playable audio clip. Memory is shared between clips.
      * 
-     * @param path The audio file path.
+     * @param path Path to the file on disk.
+     * @param spacial Whether the clip should fade depending on distance.
+     * @param volume The volume of the clip (from 0-1)
+     */
+    public AudioClip(String path, boolean spacial, float volume) {
+        SourceBuffer buffer = AudioEngine.theEngine.getSourceBuffer(path);
+        init(buffer, AudioEngine.theEngine);
+
+        setVolume(volume);
+
+        if (!spacial) {
+            alSourcef(this.sourceID, AL_ROLLOFF_FACTOR, 0f);
+            AudioEngine.theEngine.assertALError();
+        }
+    }
+
+    /**
+     * Create a playable audio clip. Memory is shared between clips. Volume is
+     * set to a default maximum of 1.0
+     * 
+     * @param path Path to the file on disk.
+     * @param spacial Whether the clip should fade depending on distance.
+     */
+    public AudioClip(String path, boolean spacial) {
+        this(path, spacial, 1f);
+    }
+
+    /**
+     * Create a playable audio clip. Memory is shared between clips. Clip
+     * is assumed to be spacial.
+     * 
+     * @param path Path to the file on disk.
+     * @param volume The volume of the clip (from 0-1)
+     */
+    public AudioClip(String path, float volume) {
+        this(path, true, volume);
+    }
+
+    /**
+     * Create a playable audio clip. Memory is shared between clips. Clip
+     * is assumed to be spacial and volume is 1.0
+     * 
+     * @param path Path to the file on disk.
      */
     public AudioClip(String path) {
-        /* TODO: BUG: Multiple instance of audio files are currently loaded into memory for the
-         * same clip. This wastes a TON of memory! 
-         */
-        this.clip = (Clip) getLine0(path);
+        this(path, true, 1f);
     }
 
     /**
-     * Alternate constructor. No longer used due to the existence of 
-     * {@code MusicClip}
-     * @param path
-     * @param loop
-     */
-    @Deprecated(since="v0.5.2.4", forRemoval=true)
-    public AudioClip(String path, boolean loop) {
-        this(path);
-        if (loop) this.clip.loop(Clip.LOOP_CONTINUOUSLY);
-    }
-
-    /**
-     * Open the audio clip data line for playback.
+     * Initialize and load all required resources for this audio clip.
      * 
-     * @param path Audio clip path.
-     * @return The audio clip.
+     * @param buffer Clip buffer to use.
+     * @param engine Audio engine.
      */
-    private Clip getLine0(String path) {
-        ResourceLoader ldr = ResourceLoader.getAppLoader();
+    private void init(SourceBuffer buffer, AudioEngine engine) {
+        this.engine = engine;
+        this.bufferID = buffer.getNewHandle();
+        this.sourceID = engine.genSource();
 
-        try {
-            // Get stream info.
-            AudioInputStream soundStream = AudioSystem.getAudioInputStream(ldr.load(path));
-            DataLine.Info sndInfo = new DataLine.Info(Clip.class, soundStream.getFormat());
-            
-            // Start the stream.
-            Clip line = (Clip) AudioSystem.getLine(sndInfo);
-            line.open(soundStream);
-            return line;
-        }
-        catch (Exception ie) {
-            throw new RuntimeException(ie);
-        }
+        buffer.bindToSource(this.sourceID);
     }
 
-    /**
-     * Start playing the audio clip.
-     */
     public void play() {
-        this.clip.setFramePosition(0);
-        this.clip.start();
+        alSourcePlay(this.sourceID);
+        this.engine.assertALError();
     }
 
-    /**
-     * Stop playing the audio clip.
-     */
+    public void pause() {
+        alSourcePause(this.sourceID);
+        this.engine.assertALError();
+    }
+
     public void stop() {
-        this.clip.stop();
+        alSourceStop(this.sourceID);
     }
 
-    /**
-     * Delete this audioclip from memory.
-     */
-    public void remove() {
-        this.clip.stop();
-        this.clip.close();
+    public void reset() {
+        alSourceRewind(this.sourceID);
     }
 
-    /**
-     * Track audio clip deletion.
-     */
-    // TODO: Improve audio clip deallocation and playback.
-    @SuppressWarnings("deprecated")
-    protected void finalize() throws Throwable {
-        super.finalize();
-        Logger.log("velocity.audio", "AudioClip deallocated, freeing memory.");
+    public void setVolume(float volume) {
+        alSourcef(this.sourceID, AL_GAIN, volume);
     }
-}   
- 
+
+    public void setPitch(float pitch) {
+        alSourcef(this.sourceID, AL_PITCH, pitch);
+    }
+
+    // TODO: stuff like rolloff factors etc
+    // TODO: position support.
+    // see https://www.openal.org/documentation/OpenAL_Programmers_Guide.pdf
+}

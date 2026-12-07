@@ -6,6 +6,7 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.nio.channels.SeekableByteChannel;
 import java.io.IOException;
+import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.util.EnumSet;
@@ -85,11 +86,6 @@ public class BytesFile {
             return;
         }
 
-        // NOTE! Case covered by the ResourceLoader! An input stream can be directly obtained!
-        throw new UnsupportedOperationException("BytesFile does not support using ResourceLoaders! Directly use"
-                                                + " the ResourceLoader system!");
-
-        /*
         switch (access) {
             case "rb": 
                 this.stream = ldr.load(path);
@@ -99,7 +95,11 @@ public class BytesFile {
                 throw new UnsupportedOperationException("Cannot write to read-only input stream!");
             default: 
                 throw new IllegalArgumentException("Bad access modifier: " + access);
-        }*/
+        }
+    }
+
+    public BytesFile(BufferedInputStream stream) {
+
     }
 
     /**
@@ -110,6 +110,16 @@ public class BytesFile {
      */
     public void seek(long pos) throws IOException {
         this.stream.position(pos);
+    }
+
+    /**
+     * Get the current position of the read/write pointer.
+     * 
+     * @returns The current file position.
+     * @throws IOException An unspecified I/O error is preventing this.
+     */
+    public long tell() throws IOException {
+        return this.stream.position();
     }
 
     /**
@@ -126,6 +136,20 @@ public class BytesFile {
         ByteBuffer buf = ByteBuffer.allocate(size);
         this.stream.read(buf);
         return buf;
+    }
+
+    /**
+     * Zero-allocation read file data into the provided buffer.
+     * 
+     * @param buf Buffer to read bytes into.
+     * @return Number of bytes read.
+     * @throws IOException An unspecified I/O error prevented the operation.
+     */
+    public int readinto(ByteBuffer buf) throws IOException {
+        if (!this.canRead)
+            throw new IllegalStateException("Cannot read from a write-only file!");
+
+        return this.stream.read(buf);
     }
 
     /**

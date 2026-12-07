@@ -1,7 +1,7 @@
 package com.rsc_games.velocity.system;
 
-import java.io.BufferedInputStream;
 import java.io.IOException;
+import java.nio.channels.SeekableByteChannel;
 
 import com.rsc_games.velocity.system.ResourceLoader;
 
@@ -41,5 +41,5 @@ public abstract class ResourceLoader {
      * @return The loaded input stream.
      * @throws IOException If there is no file or it cannot be loaded.
      */
-    public abstract BufferedInputStream load(String filePath) throws IOException;
+    public abstract SeekableByteChannel load(String filePath) throws IOException;
 }

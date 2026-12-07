@@ -2,8 +2,6 @@ package com.rsc_games.velocity.util;
 
 import java.util.HashMap;
 
-import com.rsc_games.velocity.util.Persistence;
-
 /**
  * Alpha version of velocity.util.Persistence. Retains data between scenes.
  */
@@ -62,7 +60,17 @@ public class Persistence {
      * Dump the contents of persistence to some output stream (ideally for
      * error analysis).
      */
-    public void dumpPersistence() {
+    public static void dumpPersistence() {
         // TODO: Dump the contents of persistence when an error occurs. Call from the crash handler?
+        if (thePersistence.stash.size() == 0) {
+            Logger.log("persistence", "Persistence is empty.");
+            return;
+        }
+
+        Logger.log("persistence", "Found orphaned entries:");
+
+        for (String label : thePersistence.stash.keySet()) {
+            Logger.log("persistence", "found entry " + label + " data " + thePersistence.stash.get(label));
+        }
     }
 }

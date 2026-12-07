@@ -1,9 +1,14 @@
 package com.rsc_games.velocity.system;
 
-import java.io.BufferedInputStream;
 import java.io.IOException;
-import java.util.jar.JarFile;
-import java.util.zip.ZipEntry;
+import java.net.URI;
+import java.nio.channels.SeekableByteChannel;
+import java.nio.file.FileSystem;
+import java.nio.file.FileSystems;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.util.HashMap;
 
 import com.rsc_games.velocity.util.Logger;
 
@@ -20,7 +25,7 @@ public class JARResourceLoader extends ResourceLoader {
     /**
      * The resource bundle handle.
      */
-    JarFile bundle;
+    FileSystem bundle;
 
     /**
      * Creates a resource loader.
@@ -31,7 +36,13 @@ public class JARResourceLoader extends ResourceLoader {
     public JARResourceLoader(String resourcePath) throws IOException {
         Logger.log("velocity.system", "Creating resource loader with path " + resourcePath);
         this.resPath = resourcePath;
-        this.bundle = new JarFile(resourcePath);
+
+        // filesystem flags and jarfile locator.
+        URI zipURI = URI.create("jar:" + Path.of(resourcePath).toUri().toString());
+        HashMap<String, String> env = new HashMap<>();
+        env.put("create", "false");
+
+        this.bundle = FileSystems.newFileSystem(zipURI, env);
     }
 
     /**
@@ -42,16 +53,15 @@ public class JARResourceLoader extends ResourceLoader {
      * @throws IOException If there is no file or it cannot be loaded.
      */
     @Override
-    public BufferedInputStream load(String filePath) throws IOException {
+    public SeekableByteChannel load(String filePath) throws IOException {
         // Parse off the ./ for relative paths.
         if (filePath.substring(0, 2).equals("./"))
             filePath = filePath.substring(2);
 
-        ZipEntry entry = bundle.getEntry(filePath);
+        System.out.printf("loading file from path %s got jar path %s\n", filePath, bundle.getPath(filePath));
 
-        if (entry == null) 
-            throw new IOException("Could not load " + filePath + " from ldr " + resPath);
-
-        return new BufferedInputStream(bundle.getInputStream(entry));
+        SeekableByteChannel sbc = Files.newByteChannel(bundle.getPath(filePath), StandardOpenOption.READ);
+        System.out.printf("testing %s\n", sbc);
+        return sbc;
     }
 }

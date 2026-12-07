@@ -1,10 +1,8 @@
 package com.rsc_games.velocity.util;
 
 import java.lang.ref.WeakReference;
-import java.lang.reflect.Field;
 import java.util.ArrayList;
 
-//import sun.misc.Unsafe;
 import com.rsc_games.velocity.sprite.Sprite;
 
 /**
@@ -12,12 +10,6 @@ import com.rsc_games.velocity.sprite.Sprite;
  * memory profiling has been enabled.
  */
 public class MemTracerUtil {
-    /**
-     * Unsafe reference required for obtaining memory addresses of leaked
-     * objects.
-     */
-    //private final Unsafe unsafe;
-
     /**
      * Current quantity of tracked sprites.
      */
@@ -163,9 +155,6 @@ public class MemTracerUtil {
      * @param spr Sprite to print info.
      */
     private void printSpriteInfo(Sprite spr) {
-        //Field uidField = spr.getClass().getField("uid");
-        //long addr = unsafe.objectFieldOffset(nameField);
-
         Logger.log("velocity.system.MemTracer", "Logging tracked sprite "
             + "<object " + spr.getClass().getSimpleName() + " uid " + spr._getUID() 
             + ">\n\tName: " + spr.name

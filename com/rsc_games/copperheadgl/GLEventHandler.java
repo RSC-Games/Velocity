@@ -102,6 +102,6 @@ class GLEventHandler {
         window.updateResolution(w, h);
 
         if (GlobalAppConfig.bcfg.EN_RENDERER_LOGS)
-            System.out.printf("[lvogl]: Resized window to %d, %d\n", w, h);
+            System.out.printf("[copper]: Resized window to %d, %d\n", w, h);
     }
 }

@@ -77,6 +77,9 @@ public class CopperheadGL extends RenderPipeline {
         this.iRendererContext.init();
         this.window.setWindowEventHandler(frameEventHandler);
 
+        // Bugfix
+        frameEventHandler.iUpdateResolution(wres.x, wres.y);
+
         // Set a fullscreen window.
         if (this.shouldBeFullscreen)
             this.window.enterFullScreen();

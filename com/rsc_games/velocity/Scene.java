@@ -3,6 +3,7 @@ package com.rsc_games.velocity;
 import java.lang.reflect.*;
 import java.util.ArrayList;
 
+import com.rsc_games.velocity.audio.AudioEngine;
 import com.rsc_games.velocity.config.GlobalAppConfig;
 import com.rsc_games.velocity.config.GlobalSceneDefs;
 import com.rsc_games.velocity.renderer.DrawInfo;
@@ -15,7 +16,6 @@ import com.rsc_games.velocity.sprite.collision.DynamicSprite;
 import com.rsc_games.velocity.sprite.collision.PhysicsSprite;
 import com.rsc_games.velocity.sprite.collision.Triggerable;
 import com.rsc_games.velocity.sprite.ui.UIRenderable;
-import com.rsc_games.velocity.sprite.ui.internal.UnstableRendererWarning;
 import com.rsc_games.velocity.util.Logger;
 import com.rsc_games.velocity.util.MemTracerUtil;
 import com.rsc_games.velocity.util.Persistence;
@@ -118,13 +118,7 @@ public class Scene {
         
         // Force GPU texture heap to be cleaned out.
         PipelineManager.getPipeline().forceGCRun();
-
-        // Inject the unstable renderer warning if the pop-up warning is suppressed.
-        // NOTE: injection used to happen after init and caused a tick after deletion for the
-        // renderer warning
-        if (!PipelineManager.getPipeline().getFeatureSet().FEAT_required)
-            currentScene.sprites.add(new UnstableRendererWarning("Unstable Renderer Warning", 
-                                                       "./com/rsc_games/velocity/resources/bad_renderer.png"));
+        AudioEngine.getEngine().runGarbageCollect();
 
         // Start the last scene in the queue on this pass.
         currentScene.init();
@@ -325,6 +319,10 @@ public class Scene {
      * @param s Sprite to add.
      */
     public void moveToPersistence(String key, Sprite s) {
+        if (s == null) {
+            throw new IllegalArgumentException("Attempted to move null sprite to persistence.");
+        }
+
         this.sprites.remove(s);
         Persistence.push(key, s);
     }

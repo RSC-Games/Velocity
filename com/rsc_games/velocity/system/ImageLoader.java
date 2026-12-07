@@ -3,6 +3,8 @@ package com.rsc_games.velocity.system;
 import java.awt.image.BufferedImage;
 import java.awt.Transparency;
 import java.io.IOException;
+import java.nio.channels.Channels;
+
 import javax.imageio.ImageIO;
 
 import com.rsc_games.velocity.PipelineManager;
@@ -77,7 +79,7 @@ public class ImageLoader {
         ResourceLoader ldr = SystemResourceLoader.getSystemResourceLoader();
 
         try {
-            return convert(ImageIO.read(ldr.load(path)));
+            return convert(ImageIO.read(Channels.newInputStream(ldr.load(path))));
         }
         catch (IOException ie) {
             ie.printStackTrace();
@@ -98,7 +100,7 @@ public class ImageLoader {
     @Deprecated(since="v0.5.2.0", forRemoval=false)
     public static BufferedImage loadRawImage(ResourceLoader ldr, String path) {
         try {
-            return convert(ImageIO.read(ldr.load(path)));
+            return convert(ImageIO.read(Channels.newInputStream(ldr.load(path))));
         }
         catch (IOException ie) {
             throw new NullPointerException("Could not load image " + path);

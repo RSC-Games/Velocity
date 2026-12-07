@@ -10,7 +10,7 @@ import com.rsc_games.velocity.util.Vector2;
 public class AnchorPoint {
     public static final AnchorPoint TOP_LEFT = new AnchorPoint("topleft");
     public static final AnchorPoint TOP_RIGHT = new AnchorPoint("topright");
-    public static final AnchorPoint TOP_MID = new AnchorPoint("topmiddle");
+    public static final AnchorPoint TOP_MID = new AnchorPoint("top");
     public static final AnchorPoint RIGHT = new AnchorPoint("right");
     public static final AnchorPoint LEFT = new AnchorPoint("left");
     public static final AnchorPoint CENTER = new AnchorPoint("center");

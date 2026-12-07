@@ -4,6 +4,7 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStreamReader;
+import java.nio.channels.Channels;
 import java.io.File;
 import java.io.FileNotFoundException;
 
@@ -100,7 +101,7 @@ public class TextFile {
 
         switch (am) {
             case 'r': 
-                this.r = new InputStreamReader(ldr.load(path));
+                this.r = new InputStreamReader(Channels.newInputStream(ldr.load(path)));
                 this.canRead = true;
                 break;
             case 'w':

@@ -8,10 +8,10 @@ build_lib {
 
     # Install the LWJGL sources too.
     if ($(PLATFORM) == "win") {
-        CLASSPATH = ".;lib/velocity.jar;lib/ogl/joml-1.10.5.jar;lib/ogl/lwjgl-glfw.jar;lib/ogl/lwjgl-opengl.jar;lib/ogl/lwjgl.jar"
+        CLASSPATH = ".;lib/velocity.jar;lib/ogl/joml-1.10.5.jar;lib/ogl/lwjgl-glfw.jar;lib/ogl/lwjgl-opengl.jar;lib/ogl/lwjgl.jar;lib/ogl/lwjgl-openal.jar;lib/ogl/lwjgl-jemalloc.jar"
     }
     if ($(PLATFORM) == "linux") {
-        CLASSPATH = ".:lib/velocity.jar:lib/ogl/joml-1.10.5.jar:lib/ogl/lwjgl-glfw.jar:lib/ogl/lwjgl-opengl.jar:lib/ogl/lwjgl.jar"
+        CLASSPATH = ".:lib/velocity.jar:lib/ogl/joml-1.10.5.jar:lib/ogl/lwjgl-glfw.jar:lib/ogl/lwjgl-opengl.jar:lib/ogl/lwjgl.jar:lib/ogl/lwjgl-openal.jar:lib/ogl/lwjgl-jemalloc.jar"
     }
 
     # jBuilder must be asked to explicitly copy the build dir. Once done, it will automatically execute all ops on the new dir.

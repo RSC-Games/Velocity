@@ -60,6 +60,15 @@ public class UIText extends UIRenderable {
     }
 
     /**
+     * Set the color of all the text in this UI box.
+     * 
+     * @param color Color to set.
+     */
+    public void setColor(Color color) {
+        this.color = color;   
+    }
+
+    /**
      * Render the text in the compositing stage.
      * 
      * @param d Draw transform.

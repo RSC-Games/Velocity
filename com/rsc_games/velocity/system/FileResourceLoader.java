@@ -1,9 +1,10 @@
 package com.rsc_games.velocity.system;
 
-import java.io.BufferedInputStream;
-import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
+import java.nio.channels.SeekableByteChannel;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 
 /**
  * Load resources from the local filesystem. The default resource loader used
@@ -17,8 +18,7 @@ public class FileResourceLoader extends ResourceLoader {
      * @return The current file stream.
      * @throws IOException Unspecified IO error.
      */
-    public BufferedInputStream load(String filePath) throws IOException {
-        File f = new File(filePath);
-        return new BufferedInputStream(new FileInputStream(f));
+    public SeekableByteChannel load(String filePath) throws IOException {
+        return Files.newByteChannel(Path.of(filePath), StandardOpenOption.READ);
     }
 }

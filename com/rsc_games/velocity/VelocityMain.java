@@ -11,7 +11,8 @@ import java.io.IOException;
 
 import com.rsc_games.velocity.renderer.RenderPipeline;
 import com.rsc_games.velocity.util.MemTracerUtil;
-
+import com.rsc_games.velocity.util.Persistence;
+import com.rsc_games.velocity.audio.AudioEngine;
 import com.rsc_games.velocity.config.GlobalAppConfig;
 import com.rsc_games.velocity.config.GlobalSceneDefs;
 import com.rsc_games.velocity.util.Logger;
@@ -22,7 +23,9 @@ import com.rsc_games.velocity.util.Popup;
  * Core body of Velocity. Everything that Velocity does originates here.
  * 
  * 
- * Updates (Velocity v0.7.0.3)
+ * Updates (Velocity v0.7.0.7)
+ *  - (11/9/2026) Rewrote audio engine to use OpenAL and to be far more memory efficient.
+ *  - (11/8/2026) Fixed renderer scaling bug at init time.
  *  - (11/6/2026) Fixed minor bug in sprite state enforcement.
  *  - (11/6/2026) ERP now removed as it is fundamentally incompatible with the engine API.
  *  - (11/6/2026) Switched engine internals over to use the Cloneable interface.
@@ -152,7 +155,7 @@ public class VelocityMain {
      * Current Velocity version. Uses the semantic versioning system
      * VERSION.MAJOR.MINOR.PATCH.
      */
-    public static final Version VELOCITY_VER = new Version(0, 7, 0, 2);
+    public static final Version VELOCITY_VER = new Version(0, 7, 0, 7);
 
     /**
      * Extensions to the Velocity version.
@@ -224,6 +227,7 @@ public class VelocityMain {
             Logger.error("main", "Exception in thread main " + 
                                "velocity.InvalidSceneException: " + ie.getMessage());
             CrashHandler.writeCrashInfo(ie, "The provided scene could not be loaded.");
+            Persistence.dumpPersistence();
             Popup.showError("Velocity Application Error", 
                             "The application has crashed! Reason:\n" + ie.getMessage());
         }
@@ -234,6 +238,7 @@ public class VelocityMain {
             Logger.error("main", "Exception in thread main ");
             ie.printStackTrace();
             CrashHandler.writeCrashInfo(ie, "A generic crash has occurred.");
+            Persistence.dumpPersistence();
             Popup.showError("Velocity Application Error", 
                             "The application has crashed! Reason:\n" + ie.getMessage());
         }
@@ -245,6 +250,7 @@ public class VelocityMain {
             Logger.error("main", "Exception in thread main ");
             ie.printStackTrace();
             CrashHandler.writeCrashInfo(ie, "JVM Error");
+            Persistence.dumpPersistence();
             Popup.showError("Hard JVM failure detected.", 
                             "This can occur when part of the application failed to compile in vscode!"
                             + " Check log for info.");
@@ -284,6 +290,9 @@ public class VelocityMain {
         
         // Init the pipeline.
         rp.init();
+        
+        // Audio engine setup
+        AudioEngine.init();
 
         // List renderer featureset (for debugging purposes)
         logRendererFeatureSet(rp);

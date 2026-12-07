@@ -12,20 +12,20 @@ Velocity Core:
     DONE - Implement rotation and scaling support across all currently available renderers.
     DONE - Implement an asynchronous render thread.
     - Add an engine-wide profiler and track the time for a game tick, frame render, and total frame time.
-    - BUG: (ResourceLoader) Full crash when loading application with an absolute file path.
-    - Allow text renderer colors to be changed.
-    - Add persistence system for cross-scene retention of data and sprites.
-    - Update VXRA as per the current TODOs in VXRA.java.
+    DONE - BUG: (ResourceLoader) Full crash when loading application with an absolute file path.
+    DONE - Allow text renderer colors to be changed.
+    DONE - Add persistence system for cross-scene retention of data and sprites.
+    DONE - Update VXRA as per the current TODOs in VXRA.java.
         - Change the current InputSystem VXRA hookup implementation.
         DONE - Change how Images.loadImage works. Currently weird and clunky.
         DONE - Remove deprecated code.
     - Relocate primitives to velocity.primitive
         - Move velocity.util.Point to velocity.primitive.Point
         - Move velocity.util.Vector2 to velocity.primitive.Vector2
-    - Change UI code to always support AnchorPoints at the base level (most ui scripts).
+    Done - Change UI code to always support AnchorPoints at the base level (most ui scripts).
     - UITextBox: Switch to a StringBuilder for reduced heap usage.
     - Improve AudioClip / MusicClip memory usage and deallocation.
-    - Fix anchor points and make their use more intuitive.
+    Done - Fix anchor points and make their use more intuitive.
     - Clean up the animator
         - The current one works but it kind of sucks too. Eventually replace with a better one that
             can detect initial states.

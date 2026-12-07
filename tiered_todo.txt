@@ -1,0 +1,9 @@
+Velocity things to do:
+
+BUG: resolution incorrectly calculated when starting app; requires resize to fix.
+FEAT: missing controllable full albedo support (add as part of Material object that can provide a list of textures, an albedo, etc)
+FEAT: music engine memory usage quite terrible
+FEAT: music engine api lacking features like dynamic volume adjustment and loop points
+FEAT: text box doesn't adjust its rect so it doesn't center properly
+FEAT: gamepad input driver
+CHORE: remove name parameter

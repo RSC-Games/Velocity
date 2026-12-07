@@ -83,6 +83,16 @@ public class UITextBox extends UIText {
     }
 
     /**
+     * Get the full height in pixels of all displayed lines by this text box.
+     * 
+     * @return Full line height.
+     */
+    public int getLineHeight() {
+        int pxGap = this.size;
+        return pxGap * separateLinesByWidth(this.text, pxGap).length;
+    }
+
+    /**
      * Split the text into lines for displaying on screen.
      * 
      * @param text The string to split.

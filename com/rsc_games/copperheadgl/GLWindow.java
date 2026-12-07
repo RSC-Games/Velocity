@@ -256,8 +256,9 @@ public class GLWindow implements Window {
      * @param state Show window (if {@code true}) or hide it (if {@code false}).
      */
     public void setVisible(boolean state) {
-        if (state)
+        if (state) {
             glfwShowWindow(window);
+        }
         else
             glfwHideWindow(window);
     }
